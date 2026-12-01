@@ -73,3 +73,81 @@ export interface OrderInput {
   }[];
   honeypot?: string; // Anti-spam field
 }
+
+// ---- Backend API (zumi-backend) ----
+
+export interface ApiPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPage: number;
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  pagination?: ApiPagination;
+  data: T;
+}
+
+/** Product as returned by GET /product/get-all */
+export interface ApiProduct {
+  _id: string;
+  name: string;
+  slug: string;
+  tagline: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  inStock: boolean;
+  stockCount: number;
+  badge?: string;
+  image: string[];
+  category?: string;
+  rating?: number;
+  reviewCount?: number;
+  features: string[];
+  technicalSpecs: RobotProduct['technicalSpecs'];
+  inTheBox: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Body for POST /order/create */
+export interface CreateOrderRequest {
+  customer: {
+    fullName: string;
+    phone: string;
+    deliveryAddress: string;
+    email?: string;
+    orderNotes?: string;
+  };
+  items: { product: string; quantity: number }[];
+  paymentMethod: CustomerOrder['paymentMethod'];
+  shippingFee: number;
+}
+
+/** Order as returned by the backend. Only the fields the UI relies on are typed. */
+export interface ApiOrder {
+  _id: string;
+  orderNumber?: string;
+  [key: string]: unknown;
+}
+
+/** Feature as returned by GET /features/get-all */
+export interface ApiFeature {
+  _id: string;
+  icon: string;
+  title: string;
+  des: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Body for POST /contact-us/create */
+export interface CreateContactRequest {
+  name: string;
+  phone: string;
+  email?: string;
+  message: string;
+}

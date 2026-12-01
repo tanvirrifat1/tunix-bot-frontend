@@ -9,17 +9,53 @@ import {
   Send,
   CheckCircle,
   Bot,
+  AlertCircle,
+  Loader2,
 } from 'lucide-react';
+import { useCreateContactMutation } from '@/redux/api/contactApi';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState(''); // Optional
   const [message, setMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [createContact, { isLoading }] = useCreateContactMutation();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setErrorMessage(null);
+
+    try {
+      await createContact({
+        name: name.trim(),
+        phone: phone.trim(),
+        email: email.trim() || undefined,
+        message: message.trim(),
+      }).unwrap();
+      setSubmitted(true);
+    } catch (err) {
+      const apiMessage =
+        err && typeof err === 'object' && 'data' in err
+          ? (err.data as { message?: string } | undefined)?.message
+          : undefined;
+      const isNetworkError =
+        err && typeof err === 'object' && 'status' in err && err.status === 'FETCH_ERROR';
+      setErrorMessage(
+        isNetworkError
+          ? 'A network error occurred. Please try again or message us on WhatsApp.'
+          : apiMessage || 'Failed to send your message. Please try again.'
+      );
+    }
+  };
+
+  const handleSendAnother = () => {
+    setName('');
+    setPhone('');
+    setEmail('');
+    setMessage('');
+    setSubmitted(false);
   };
 
   return (
@@ -116,7 +152,7 @@ export default function ContactPage() {
               </p>
               <button
                 type="button"
-                onClick={() => setSubmitted(false)}
+                onClick={handleSendAnother}
                 className="mt-2 text-xs text-cyan-400 underline font-semibold"
               >
                 Send another inquiry
@@ -131,7 +167,6 @@ export default function ContactPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Samira Khan"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
@@ -145,9 +180,26 @@ export default function ContactPage() {
                 <input
                   type="tel"
                   required
-                  placeholder="e.g. 01700000000"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label htmlFor="contact-email" className="block text-xs font-semibold text-slate-200">
+                    Email Address
+                  </label>
+                  <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                    Optional
+                  </span>
+                </div>
+                <input
+                  id="contact-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
                 />
               </div>
@@ -159,19 +211,33 @@ export default function ContactPage() {
                 <textarea
                   required
                   rows={4}
-                  placeholder="Ask about robot behaviors, multi-robot pairing, wholesale, or order questions..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
                 />
               </div>
 
+              {errorMessage && (
+                <div
+                  role="alert"
+                  className="p-3 rounded-xl bg-rose-950/40 border border-rose-800/60 text-xs text-rose-200 flex items-start gap-2"
+                >
+                  <AlertCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+                  <span>{errorMessage}</span>
+                </div>
+              )}
+
               <button
                 type="submit"
-                className="w-full py-3 px-5 rounded-xl font-bold text-xs bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                disabled={isLoading}
+                className="w-full py-3 px-5 rounded-xl font-bold text-xs bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
-                <Send className="h-4 w-4" />
-                <span>Submit Inquiry (No Account Needed)</span>
+                {isLoading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Send className="h-4 w-4" />
+                )}
+                <span>{isLoading ? 'Sending...' : 'Submit Inquiry (No Account Needed)'}</span>
               </button>
             </form>
           )}

@@ -1,78 +1,52 @@
 'use client';
 
 import React from 'react';
+import { Sparkles } from 'lucide-react';
+import { DynamicIcon, iconNames, type IconName } from 'lucide-react/dynamic';
 import { useTheme } from '@/context/ThemeContext';
+import { useGetAllFeaturesQuery } from '@/redux/api/featureApi';
 
-interface FeatureItem {
-  icon: string;
-  title: string;
-  description: string;
-  badge?: string;
-  glowColor?: string;
+const ICON_NAME_SET = new Set<string>(iconNames);
+
+/**
+ * Renders a feature icon from the API. Accepts a Lucide icon name in kebab-case
+ * (e.g. "rocket", "shield-check") or an emoji. Unknown names fall back to a sparkle.
+ */
+function FeatureIcon({ icon, className }: { icon: string; className: string }) {
+  const name = icon?.trim().toLowerCase() ?? '';
+
+  if (ICON_NAME_SET.has(name)) {
+    return (
+      <DynamicIcon
+        name={name as IconName}
+        className={className}
+        fallback={() => <Sparkles className={className} />}
+      />
+    );
+  }
+
+  // Not an icon name: treat as emoji / short text if it isn't a plain slug
+  if (name && !/^[a-z0-9-]+$/.test(name)) {
+    return <span className="select-none text-3xl filter drop-shadow-sm">{icon}</span>;
+  }
+
+  return <Sparkles className={className} />;
 }
-
-const FEATURES: FeatureItem[] = [
-  {
-    icon: '😊',
-    title: 'Emotional Expressions',
-    description:
-      'Zovion Tech displays 100+ animated facial emotions and reactions to help you feel understood and connected during your work sessions.',
-    glowColor: 'from-amber-500/20 to-orange-500/20',
-  },
-  {
-    icon: '⏱️',
-    title: 'Pomodoro Timer',
-    description:
-      'Built-in focus timer that guides you through work sprints and restful break sessions with gentle, non-intrusive visual cues.',
-    glowColor: 'from-rose-500/20 to-pink-500/20',
-  },
-  {
-    icon: '💬',
-    title: 'Silent Communication',
-    description:
-      'Displays short, encouraging messages and smiling OLED animations without using loud audio, keeping your workspace calm and distraction-free.',
-    glowColor: 'from-purple-500/20 to-indigo-500/20',
-  },
-  {
-    icon: '🔋',
-    title: 'Low Power Design',
-    description:
-      'Engineered for continuous desk presence with minimal energy consumption and automated magnetic cradle docking when battery runs low.',
-    glowColor: 'from-emerald-500/20 to-teal-500/20',
-  },
-  {
-    icon: '🎨',
-    title: 'Customizable Look',
-    description:
-      'Choose from multiple magnetic accessories, cosmetic hats, and eye-preset customization options to perfectly match your setup style.',
-    glowColor: 'from-pink-500/20 to-rose-500/20',
-  },
-  {
-    icon: '🛡️',
-    title: 'Privacy Protected',
-    description:
-      'Your privacy is 100% sacred. Zovion Tech operates on local edge firmware and never listens, records, or collects your personal data.',
-    glowColor: 'from-cyan-500/20 to-blue-500/20',
-  },
-  {
-    icon: '🎯',
-    title: 'Focus Assist',
-    description:
-      'Helps you maintain peak concentration with timely break reminders, hydration prompts, and soothing rhythmic breathing guides.',
-    glowColor: 'from-red-500/20 to-rose-500/20',
-  },
-  {
-    icon: '⚡',
-    title: 'Quick Setup',
-    description:
-      'Plug and play simplicity. Get started in seconds straight out of the box without complicated apps, logins, or tedious pairing procedures.',
-    glowColor: 'from-yellow-500/20 to-amber-500/20',
-  },
-];
 
 export default function FeaturesGrid() {
   const { theme, mounted } = useTheme();
   const isLight = mounted && theme === 'light';
+  const { data, isLoading, isError, refetch } = useGetAllFeaturesQuery({ page: 1, limit: 50 });
+  const features = data?.data ?? [];
+
+  const cardClass = `group relative rounded-3xl p-7 flex flex-col items-center text-center transition-all duration-300 border ${
+    isLight
+      ? 'bg-white border-slate-200/90 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1.5'
+      : 'bg-slate-900/80 border-slate-800/90 hover:border-cyan-500/50 hover:shadow-2xl hover:shadow-cyan-950/40 hover:-translate-y-1.5 backdrop-blur-sm'
+  }`;
+  const iconBoxClass = `w-16 h-16 rounded-2xl flex items-center justify-center mb-5 shadow-xs transition-transform duration-300 group-hover:scale-110 ${
+    isLight ? 'bg-slate-100/90' : 'bg-slate-800/80 border border-slate-700/60'
+  }`;
 
   return (
     <section id="features" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 scroll-mt-24">
@@ -89,47 +63,67 @@ export default function FeaturesGrid() {
         </p>
       </div>
 
-      {/* 4x2 Responsive Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-        {FEATURES.map((item, idx) => (
-          <div
-            key={idx}
-            className={`group relative rounded-3xl p-7 flex flex-col items-center text-center transition-all duration-300 border ${
-              isLight
-                ? 'bg-white border-slate-200/90 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1.5'
-                : 'bg-slate-900/80 border-slate-800/90 hover:border-cyan-500/50 hover:shadow-2xl hover:shadow-cyan-950/40 hover:-translate-y-1.5 backdrop-blur-sm'
-            }`}
-          >
-            {/* Soft Ambient Icon Glow Container */}
-            <div
-              className={`w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-5 shadow-xs transition-transform duration-300 group-hover:scale-110 ${
-                isLight ? 'bg-slate-100/90' : 'bg-slate-800/80 border border-slate-700/60'
-              }`}
-            >
-              <span className="select-none filter drop-shadow-sm">{item.icon}</span>
+      {/* Loading skeleton */}
+      {isLoading && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6" aria-busy="true">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={`${cardClass} animate-pulse`}>
+              <div className={`${iconBoxClass} opacity-60`} />
+              <div className={`h-4 w-2/3 rounded mb-3 ${isLight ? 'bg-slate-200' : 'bg-slate-800'}`} />
+              <div className={`h-3 w-full rounded mb-2 ${isLight ? 'bg-slate-200' : 'bg-slate-800'}`} />
+              <div className={`h-3 w-4/5 rounded ${isLight ? 'bg-slate-200' : 'bg-slate-800'}`} />
             </div>
+          ))}
+        </div>
+      )}
 
-            {/* Feature Title */}
-            <h3
-              className={`text-base sm:text-lg font-extrabold mb-2.5 tracking-tight transition-colors ${
-                isLight ? 'text-slate-900 group-hover:text-cyan-700' : 'text-white group-hover:text-cyan-400'
-              }`}
-            >
-              {item.title}
-            </h3>
+      {/* Error state */}
+      {isError && (
+        <div className={`text-center text-sm space-y-4 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+          <p>Couldn&apos;t load features right now.</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/30 hover:bg-cyan-500/20 transition-all"
+          >
+            Try again
+          </button>
+        </div>
+      )}
 
-            {/* Feature Description */}
-            <p
-              className={`text-xs sm:text-sm leading-relaxed ${
-                isLight ? 'text-slate-600' : 'text-slate-400'
-              }`}
-            >
-              {item.description}
-            </p>
-          </div>
-        ))}
-      </div>
+      {/* Features from API */}
+      {!isLoading && !isError && features.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          {features.map((item) => (
+            <div key={item._id} className={cardClass}>
+              <div className={iconBoxClass}>
+                <FeatureIcon
+                  icon={item.icon}
+                  className={`h-7 w-7 ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`}
+                />
+              </div>
+
+              <h3
+                className={`text-base sm:text-lg font-extrabold mb-2.5 tracking-tight transition-colors ${
+                  isLight ? 'text-slate-900 group-hover:text-cyan-700' : 'text-white group-hover:text-cyan-400'
+                }`}
+              >
+                {item.title}
+              </h3>
+
+              <p className={`text-xs sm:text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+                {item.des}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!isLoading && !isError && features.length === 0 && (
+        <p className={`text-center text-sm ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
+          No features to show yet.
+        </p>
+      )}
     </section>
   );
 }
-

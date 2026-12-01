@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, Truck, ShieldCheck, RotateCcw, MessageCircle } from 'lucide-react';
+import { ArrowRight, MessageCircle } from 'lucide-react';
 import { PRODUCTS } from '@/data/products';
 import InteractiveHeroRobot from '@/components/InteractiveHeroRobot';
 import ProductSpotlight from '@/components/ProductSpotlight';
@@ -12,12 +12,6 @@ import Reveal from '@/components/Reveal';
 import { useTheme } from '@/context/ThemeContext';
 
 const HERO_WORDS = ['companion', 'gaming buddy', 'tiny pet', 'focus coach'];
-
-const TRUST = [
-  { icon: Truck, label: '2–4 day delivery' },
-  { icon: ShieldCheck, label: 'Cash on delivery' },
-  { icon: RotateCcw, label: '7-day replacement' },
-];
 
 export default function HomePage() {
   const { theme, mounted } = useTheme();
@@ -124,21 +118,6 @@ export default function HomePage() {
                   See what it can do
                 </Link>
               </div>
-
-              {/* Trust chips */}
-              <ul
-                className={`animate-rise-in flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold ${
-                  isLight ? 'text-slate-500' : 'text-slate-400'
-                }`}
-                style={{ animationDelay: '400ms' }}
-              >
-                {TRUST.map(({ icon: Icon, label }) => (
-                  <li key={label} className="flex items-center gap-1.5">
-                    <Icon className={`h-4 w-4 ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`} />
-                    {label}
-                  </li>
-                ))}
-              </ul>
             </div>
 
             {/* Interactive robot */}
@@ -151,7 +130,7 @@ export default function HomePage() {
 
       {/* PRODUCT SPOTLIGHT */}
       <Reveal>
-        <ProductSpotlight product={featured} />
+        <ProductSpotlight />
       </Reveal>
 
       {/* FEATURE HIGHLIGHTS */}

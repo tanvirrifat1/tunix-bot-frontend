@@ -1,6 +1,6 @@
 'use client';
 
-import React, { Suspense, useState, useEffect } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -16,14 +16,22 @@ import {
   AlertCircle,
   MessageCircle,
   PackageX,
-  ChevronDown,
-  Check,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
-import { PRODUCTS, getProductById } from '@/data/products';
-import { OrderInput, RobotProduct } from '@/lib/types';
+import { getProductById } from '@/data/products';
+import type { CreateOrderRequest, RobotProduct } from '@/lib/types';
 import { useTheme } from '@/context/ThemeContext';
 import { useStockModal } from '@/context/StockModalContext';
+import { useGetProductDetailsQuery } from '@/redux/api/productApi';
+import { useCreateOrderMutation } from '@/redux/api/orderApi';
+import { toRobotProduct } from '@/lib/productMapper';
+
+const DELIVERY_AREAS = [
+  { id: 'inside-dhaka', label: 'Inside Dhaka', labelBn: 'ঢাকার ভিতরে', fee: 60 },
+  { id: 'outside-dhaka', label: 'Outside Dhaka', labelBn: 'ঢাকার বাইরে', fee: 120 },
+] as const;
+
+type DeliveryAreaId = (typeof DELIVERY_AREAS)[number]['id'];
 
 function OrderFormContent() {
   const router = useRouter();
@@ -47,48 +55,37 @@ function OrderFormContent() {
   const [orderNotes, setOrderNotes] = useState(''); // Optional
   const [paymentMethod] = useState<'Cash on Delivery'>('Cash on Delivery');
   const [honeypot, setHoneypot] = useState(''); // Anti-spam hidden field
+  const [deliveryArea, setDeliveryArea] = useState<DeliveryAreaId | null>(null);
 
-  // Robot selection dropdown state
-  const [isProductDropdownOpen, setIsProductDropdownOpen] = useState(false);
-  const dropdownRef = React.useRef<HTMLDivElement>(null);
-
-  const [loading, setLoading] = useState(false);
+  const [createOrder, { isLoading: loading }] = useCreateOrderMutation();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Close dropdown on outside click or Escape key
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsProductDropdownOpen(false);
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        setIsProductDropdownOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, []);
+  // "Order now" product: local catalogue first, otherwise fetched from the backend API
+  const localQuickBuy = quickBuyId ? getProductById(quickBuyId) : undefined;
+  const { data: quickBuyData, isFetching: isQuickBuyLoading } = useGetProductDetailsQuery(
+    quickBuyId ?? '',
+    { skip: !quickBuyId || !!localQuickBuy }
+  );
+  const quickBuyProduct =
+    localQuickBuy ?? (quickBuyData?.data ? toRobotProduct(quickBuyData.data) : null);
+  const quickBuyQuantity = Math.max(1, Number.isFinite(quickBuyQty) ? quickBuyQty : 1);
 
-  // Initialize order items
-  useEffect(() => {
-    if (quickBuyId) {
-      const qProduct = getProductById(quickBuyId);
-      if (qProduct) {
-        setOrderItems([{ product: qProduct, quantity: Math.max(1, quickBuyQty) }]);
-        return;
-      }
-    }
-
-    if (cart.length > 0) {
-      setOrderItems(cart.map((c) => ({ product: c.product, quantity: c.quantity })));
-    }
-  }, [quickBuyId, quickBuyQty, cart]);
+  // Initialize order items whenever their source changes (quick-buy product or cart).
+  // Done during render instead of in an effect to avoid an extra render pass.
+  const itemsSourceKey = quickBuyProduct
+    ? `qb:${quickBuyProduct.id}:${quickBuyQuantity}`
+    : isQuickBuyLoading
+    ? 'loading'
+    : `cart:${cart.map((c) => `${c.product.id}x${c.quantity}`).join(',')}`;
+  const [loadedSourceKey, setLoadedSourceKey] = useState<string | null>(null);
+  if (itemsSourceKey !== loadedSourceKey) {
+    setLoadedSourceKey(itemsSourceKey);
+    setOrderItems(
+      quickBuyProduct
+        ? [{ product: quickBuyProduct, quantity: quickBuyQuantity }]
+        : cart.map((c) => ({ product: c.product, quantity: c.quantity }))
+    );
+  }
 
   // Adjust item quantity
   const handleUpdateQuantity = (productId: string, delta: number) => {
@@ -109,19 +106,10 @@ function OrderFormContent() {
     setOrderItems((prev) => prev.filter((i) => i.product.id !== productId));
   };
 
-  const handleSelectProduct = (product: RobotProduct) => {
-    const existing = orderItems.find((i) => i.product.id === product.id);
-    const qty = existing ? existing.quantity : 1;
-    setOrderItems([{ product, quantity: qty }]);
-    setIsProductDropdownOpen(false);
-    setErrorMessage(null);
-  };
-
-  const selectedProduct = orderItems.length > 0 ? orderItems[0].product : null;
-
   // Pricing calculations
   const subtotal = orderItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
-  const shippingFee = subtotal >= 150 || subtotal === 0 ? 0 : 15;
+  const selectedArea = DELIVERY_AREAS.find((a) => a.id === deliveryArea) ?? null;
+  const shippingFee = selectedArea && subtotal > 0 ? selectedArea.fee : 0;
   const totalAmount = subtotal + shippingFee;
 
   const outOfStockItems = orderItems.filter(
@@ -144,9 +132,7 @@ function OrderFormContent() {
 
     // Client preliminary checks
     if (orderItems.length === 0) {
-      setErrorMessage('Please select which robot companion you want to order from the dropdown above.');
-      setIsProductDropdownOpen(true);
-      dropdownRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setErrorMessage('No robot selected. Please add a robot to your order first.');
       return;
     }
 
@@ -165,50 +151,54 @@ function OrderFormContent() {
       return;
     }
 
+    if (!selectedArea) {
+      setErrorMessage('Please select your delivery area (Inside or Outside Dhaka).');
+      return;
+    }
+
     // Spam honeypot trap
     if (honeypot.trim() !== '') {
       return;
     }
 
-    setLoading(true);
-
-    try {
-      const payload: OrderInput = {
+    const payload: CreateOrderRequest = {
+      customer: {
         fullName: fullName.trim(),
         phone: phone.trim(),
         deliveryAddress: deliveryAddress.trim(),
-        email: email.trim() ? email.trim() : undefined,
-        orderNotes: orderNotes.trim() ? orderNotes.trim() : undefined,
-        paymentMethod,
-        items: orderItems.map((item) => ({
-          productId: item.product.id,
-          quantity: item.quantity,
-        })),
-        honeypot: honeypot.trim(),
-      };
+        email: email.trim() || undefined,
+        orderNotes: orderNotes.trim() || undefined,
+      },
+      items: orderItems.map((item) => ({
+        product: item.product.id,
+        quantity: item.quantity,
+      })),
+      paymentMethod,
+      shippingFee,
+    };
 
-      const response = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        setErrorMessage(data.error || 'Failed to place order. Please try again.');
-        setLoading(false);
-        return;
-      }
+    try {
+      const res = await createOrder(payload).unwrap();
 
       // Clear local cart if order came from cart
       clearCart();
 
-      // Redirect to confirmation page with unique order number
-      router.push(`/order-confirmation?orderNumber=${data.order.orderNumber}`);
-    } catch {
-      setErrorMessage('A network error occurred. Please try again or order directly via WhatsApp.');
-      setLoading(false);
+      // Redirect to confirmation page with the order reference
+      const orderRef = res.data?.orderNumber ?? res.data?._id ?? '';
+      router.push(`/order-confirmation?orderNumber=${encodeURIComponent(orderRef)}`);
+    } catch (err) {
+      // RTK Query error: { status, data } where data is the backend's JSON body
+      const apiMessage =
+        err && typeof err === 'object' && 'data' in err
+          ? (err.data as { message?: string } | undefined)?.message
+          : undefined;
+      const isNetworkError =
+        err && typeof err === 'object' && 'status' in err && err.status === 'FETCH_ERROR';
+      setErrorMessage(
+        isNetworkError
+          ? 'A network error occurred. Please try again or order directly via WhatsApp.'
+          : apiMessage || 'Failed to place order. Please try again.'
+      );
     }
   };
 
@@ -281,191 +271,6 @@ function OrderFormContent() {
                 value={honeypot}
                 onChange={(e) => setHoneypot(e.target.value)}
               />
-            </div>
-
-            {/* Robot Selection Dropdown Field */}
-            <div className="relative" ref={dropdownRef}>
-              <div className="flex items-center justify-between mb-1.5">
-                <label
-                  className={`block text-xs font-semibold ${
-                    isLight ? 'text-slate-700' : 'text-slate-200'
-                  }`}
-                >
-                  Select Robot to Order (কোন রোবটটি নিতে চান?) <span className="text-cyan-500">*</span>
-                </label>
-                {selectedProduct && (
-                  <span className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                    Click field to change
-                  </span>
-                )}
-              </div>
-
-              {/* Dropdown Toggle Field */}
-              <button
-                type="button"
-                onClick={() => setIsProductDropdownOpen((prev) => !prev)}
-                className={`w-full px-4 py-2.5 rounded-xl text-sm border flex items-center justify-between text-left transition-all cursor-pointer ${
-                  isProductDropdownOpen
-                    ? 'border-cyan-500 ring-2 ring-cyan-500/20'
-                    : isLight
-                    ? 'bg-white border-slate-300 text-slate-900 hover:border-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white hover:border-cyan-500'
-                }`}
-              >
-                {selectedProduct ? (
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div
-                      className={`relative w-10 h-10 rounded-lg border overflow-hidden shrink-0 ${
-                        isLight ? 'bg-slate-100 border-slate-200' : 'bg-slate-900 border-slate-800'
-                      }`}
-                    >
-                      <Image
-                        src={selectedProduct.image}
-                        alt={selectedProduct.name}
-                        fill
-                        sizes="40px"
-                        className="object-contain p-1"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <span
-                        className={`font-bold text-sm block truncate ${
-                          isLight ? 'text-slate-900' : 'text-white'
-                        }`}
-                      >
-                        {selectedProduct.name}
-                      </span>
-                      <span className="text-xs text-cyan-500 font-semibold">
-                        ${selectedProduct.price} • {selectedProduct.category}
-                      </span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2.5 text-slate-400">
-                    <div
-                      className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                        isLight ? 'bg-slate-100 text-slate-500' : 'bg-slate-900 text-slate-400'
-                      }`}
-                    >
-                      <Bot className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <span className="text-sm font-semibold block text-slate-400">
-                        Choose a robot companion...
-                      </span>
-                      <span className="text-[11px] text-slate-500 block">
-                        ড্রপডাউন ক্লিক করে রোবট নির্বাচন করুন
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center gap-1 shrink-0 text-slate-400 ml-2">
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform duration-200 ${
-                      isProductDropdownOpen ? 'rotate-180 text-cyan-500' : ''
-                    }`}
-                  />
-                </div>
-              </button>
-
-              {/* Dropdown Menu */}
-              {isProductDropdownOpen && (
-                <div
-                  className={`absolute left-0 right-0 mt-2 rounded-2xl border shadow-2xl z-40 overflow-hidden backdrop-blur-xl animate-in fade-in-50 slide-in-from-top-2 duration-150 ${
-                    isLight
-                      ? 'bg-white/98 border-slate-200 shadow-slate-300/70'
-                      : 'bg-slate-950/98 border-slate-800 shadow-black/80'
-                  }`}
-                >
-                  <div
-                    className={`p-2.5 border-b text-[11px] font-semibold flex items-center justify-between ${
-                      isLight
-                        ? 'bg-slate-50 border-slate-100 text-slate-500'
-                        : 'bg-slate-900/60 border-slate-800 text-slate-400'
-                    }`}
-                  >
-                    <span>AVAILABLE ROBOTS ({PRODUCTS.length})</span>
-                    <span>Click to select</span>
-                  </div>
-                  <div className="max-h-72 overflow-y-auto p-1.5 space-y-1">
-                    {PRODUCTS.map((prod) => {
-                      const isSelected = selectedProduct?.id === prod.id;
-                      const isOutOfStock = !prod.inStock || prod.stockCount <= 0;
-
-                      return (
-                        <button
-                          key={prod.id}
-                          type="button"
-                          onClick={() => handleSelectProduct(prod)}
-                          className={`w-full flex items-center justify-between gap-3 p-2.5 rounded-xl transition-all text-left cursor-pointer ${
-                            isSelected
-                              ? isLight
-                                ? 'bg-cyan-50 border border-cyan-300 text-cyan-950 shadow-xs'
-                                : 'bg-cyan-950/60 border border-cyan-700/60 text-cyan-100 shadow-xs'
-                              : isLight
-                              ? 'hover:bg-slate-100 text-slate-800 border border-transparent'
-                              : 'hover:bg-slate-900 text-slate-200 border border-transparent'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            {/* Product Image */}
-                            <div
-                              className={`relative w-12 h-12 rounded-xl border overflow-hidden shrink-0 ${
-                                isLight
-                                  ? 'bg-slate-50 border-slate-200'
-                                  : 'bg-slate-900 border-slate-800'
-                              }`}
-                            >
-                              <Image
-                                src={prod.image}
-                                alt={prod.name}
-                                fill
-                                sizes="48px"
-                                className="object-contain p-1"
-                              />
-                            </div>
-
-                            {/* Product Name & Details */}
-                            <div className="min-w-0">
-                              <span className="font-bold text-sm block truncate">
-                                {prod.name}
-                              </span>
-                              <div className="flex items-center gap-2 text-xs mt-0.5">
-                                <span className="font-bold text-cyan-500">
-                                  ${prod.price}
-                                </span>
-                                {isOutOfStock ? (
-                                  <span className="text-[10px] font-bold text-rose-500 bg-rose-500/10 px-1.5 py-0.2 rounded border border-rose-500/20">
-                                    Stock Out
-                                  </span>
-                                ) : (
-                                  <span
-                                    className={`text-[11px] ${
-                                      isLight ? 'text-slate-500' : 'text-slate-400'
-                                    }`}
-                                  >
-                                    In Stock ({prod.stockCount})
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Selected Checkmark */}
-                          {isSelected && (
-                            <div className="shrink-0 mr-1.5">
-                              <div className="w-5 h-5 rounded-full bg-cyan-500 text-white flex items-center justify-center">
-                                <Check className="h-3.5 w-3.5 stroke-[3]" />
-                              </div>
-                            </div>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Full Name */}
@@ -593,6 +398,63 @@ function OrderFormContent() {
                 }`}
               />
             </div>
+
+            {/* Delivery Area - sets the shipping fee */}
+            <fieldset className="pt-2">
+              <legend
+                className={`block text-xs font-semibold mb-2 ${
+                  isLight ? 'text-slate-700' : 'text-slate-200'
+                }`}
+              >
+                Delivery Area (ডেলিভারি এলাকা) <span className="text-cyan-500">*</span>
+              </legend>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {DELIVERY_AREAS.map((area) => {
+                  const isSelected = deliveryArea === area.id;
+                  return (
+                    <label
+                      key={area.id}
+                      className={`p-4 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                        isSelected
+                          ? isLight
+                            ? 'bg-cyan-50 border-cyan-500 ring-2 ring-cyan-500/20'
+                            : 'bg-cyan-950/40 border-cyan-500 ring-2 ring-cyan-500/20'
+                          : isLight
+                          ? 'bg-white border-slate-300 hover:border-cyan-500'
+                          : 'bg-slate-950 border-slate-700 hover:border-cyan-500'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <input
+                          type="radio"
+                          name="deliveryArea"
+                          value={area.id}
+                          checked={isSelected}
+                          onChange={() => {
+                            setDeliveryArea(area.id);
+                            setErrorMessage(null);
+                          }}
+                          className="h-4 w-4 accent-cyan-500"
+                        />
+                        <div>
+                          <span
+                            className={`block text-sm font-bold ${
+                              isLight ? 'text-slate-900' : 'text-white'
+                            }`}
+                          >
+                            {area.label}
+                          </span>
+                          <span className={`block text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                            {area.labelBn}
+                          </span>
+                        </div>
+                      </div>
+                      <span className="text-sm font-bold text-cyan-500">${area.fee}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
 
             {/* Payment Method - Cash on Delivery Only */}
             <div className="pt-2">
@@ -739,21 +601,25 @@ function OrderFormContent() {
             </h3>
 
             {/* Items list */}
-            {orderItems.length === 0 ? (
+            {isQuickBuyLoading && orderItems.length === 0 ? (
+              <div className="flex items-center gap-3 animate-pulse" aria-busy="true">
+                <div className={`w-14 h-14 rounded-xl ${isLight ? 'bg-slate-200' : 'bg-slate-800'}`} />
+                <div className="flex-1 space-y-2">
+                  <div className={`h-3 w-2/3 rounded ${isLight ? 'bg-slate-200' : 'bg-slate-800'}`} />
+                  <div className={`h-3 w-1/3 rounded ${isLight ? 'bg-slate-200' : 'bg-slate-800'}`} />
+                </div>
+              </div>
+            ) : orderItems.length === 0 ? (
               <div className={`py-8 text-center text-xs space-y-3 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
                 <Bot className="h-8 w-8 text-slate-400 mx-auto" />
                 <p className="font-medium">No robots selected yet.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsProductDropdownOpen(true);
-                    dropdownRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                  }}
+                <Link
+                  href="/#robots"
                   className="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/30 hover:bg-cyan-500/20 transition-all inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Bot className="h-3.5 w-3.5" />
-                  <span>Choose Robot from Dropdown ↑</span>
-                </button>
+                  <span>Browse Robots</span>
+                </Link>
               </div>
             ) : (
               <div className={`space-y-3 divide-y ${isLight ? 'divide-slate-100' : 'divide-slate-800/80'}`}>
@@ -853,9 +719,11 @@ function OrderFormContent() {
                 <span className={`font-semibold ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>${subtotal}</span>
               </div>
               <div className={`flex justify-between ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                <span>Courier Express Shipping</span>
-                <span className="font-semibold text-emerald-500">
-                  {shippingFee === 0 ? 'FREE ($150+ threshold)' : `$${shippingFee}`}
+                <span>
+                  Delivery Charge{selectedArea ? ` (${selectedArea.label})` : ''}
+                </span>
+                <span className={`font-semibold ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
+                  {selectedArea ? `$${shippingFee}` : 'Select area'}
                 </span>
               </div>
               <div
