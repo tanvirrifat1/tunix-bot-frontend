@@ -46,8 +46,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
-      data-theme="dark"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased light`}
+      data-theme="light"
       suppressHydrationWarning
     >
       <head>
@@ -55,7 +55,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                var theme = localStorage.getItem('zovion_theme') || 'dark';
+                var theme = localStorage.getItem('zovion_theme');
+                if (theme !== 'light' && theme !== 'dark') theme = 'light';
                 document.documentElement.classList.remove('light', 'dark');
                 document.documentElement.classList.add(theme);
                 document.documentElement.setAttribute('data-theme', theme);

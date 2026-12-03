@@ -141,27 +141,27 @@ export default function HomePage() {
       {/* CLOSING CTA */}
       <Reveal>
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-[#060a14] px-6 py-16 sm:px-16 sm:py-20 text-center ring-1 ring-white/10">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-[#fbfaf6] to-[#eef2f8] dark:from-[#060a14] dark:to-[#060a14] px-6 py-16 sm:px-16 sm:py-20 text-center ring-1 ring-slate-900/10 dark:ring-white/10 shadow-xl shadow-slate-900/5 dark:shadow-none">
             <div
               aria-hidden="true"
-              className="animate-blob absolute -top-24 left-1/2 h-72 w-[80%] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-500/40 via-sky-500/30 to-blue-600/40 blur-3xl"
+              className="animate-blob absolute -top-24 left-1/2 h-72 w-[80%] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-400/25 via-sky-400/20 to-blue-500/25 dark:from-cyan-500/40 dark:via-sky-500/30 dark:to-blue-600/40 blur-3xl"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,0.2)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
+              className="absolute inset-0 opacity-50 dark:opacity-30 [background-image:radial-gradient(rgba(15,23,42,0.12)_1px,transparent_1px)] dark:[background-image:radial-gradient(rgba(255,255,255,0.2)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_70%)]"
             />
             <div className="relative">
-              <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-50">
+              <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-slate-50">
                 Ready to meet{' '}
-                <span className="bg-gradient-to-r from-cyan-300 to-blue-400 bg-clip-text text-transparent">Zumi</span>?
+                <span className="bg-gradient-to-r from-cyan-500 to-blue-600 dark:from-cyan-300 dark:to-blue-400 bg-clip-text text-transparent">Zumi</span>?
               </h2>
-              <p className="mx-auto mt-5 max-w-md text-base sm:text-lg text-slate-300/90">
+              <p className="mx-auto mt-5 max-w-md text-base sm:text-lg text-slate-600 dark:text-slate-300/90">
                 Order today, pay when it arrives. Questions? We reply fast on WhatsApp.
               </p>
               <div className="mt-9 flex flex-wrap justify-center gap-3">
                 <Link
                   href={`/order?quickBuy=${featured.id}&qty=1`}
-                  className="group inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-bold text-slate-900 shadow-xl transition-all hover:-translate-y-0.5 hover:shadow-cyan-400/40"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#0b1224] text-slate-50 dark:bg-white dark:text-slate-900 px-8 py-4 text-sm font-bold shadow-xl transition-all hover:-translate-y-0.5 hover:shadow-cyan-400/40"
                 >
                   Order now
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -170,7 +170,7 @@ export default function HomePage() {
                   href="https://wa.me/8801904482088?text=Hi%20Zovion%20Tech!%20I%20have%20a%20question%20about%20Zumi."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-8 py-4 text-sm font-bold text-slate-50 transition-colors hover:border-emerald-400 hover:text-emerald-300"
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-white/20 px-8 py-4 text-sm font-bold text-slate-800 dark:text-slate-50 transition-colors hover:border-emerald-500 hover:text-emerald-600 dark:hover:border-emerald-400 dark:hover:text-emerald-300"
                 >
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp us

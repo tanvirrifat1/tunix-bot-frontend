@@ -14,7 +14,7 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -24,12 +24,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setThemeState(stored);
         applyTheme(stored);
       } else {
-        // Default to dark mode for high-tech cyber aesthetic
-        setThemeState('dark');
-        applyTheme('dark');
+        // Default to light (off-white) mode
+        setThemeState('light');
+        applyTheme('light');
       }
     } catch {
-      applyTheme('dark');
+      applyTheme('light');
     } finally {
       setMounted(true);
     }

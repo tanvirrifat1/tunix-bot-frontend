@@ -80,7 +80,7 @@ export default function ContactPage() {
         {/* Left Column: Quick Channels & WhatsApp */}
         <div className="lg:col-span-5 space-y-6">
           {/* Prominent WhatsApp Card */}
-          <div className="glass-panel rounded-3xl p-6 sm:p-7 border border-emerald-500/40 bg-gradient-to-br from-emerald-950/40 via-slate-900 to-slate-950 space-y-4">
+          <div className="glass-panel rounded-3xl p-6 sm:p-7 border border-emerald-500/40 bg-gradient-to-br from-emerald-500/10 via-[var(--surface)] to-[var(--surface-2)] dark:from-emerald-950/40 dark:via-slate-900 dark:to-slate-950 space-y-4">
             <div className="flex items-center gap-3">
               <div className="h-12 w-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                 <MessageCircle className="h-6 w-6" />
