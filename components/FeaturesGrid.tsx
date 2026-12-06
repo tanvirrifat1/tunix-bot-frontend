@@ -41,8 +41,8 @@ export default function FeaturesGrid() {
 
   const cardClass = `group relative rounded-3xl p-7 flex flex-col items-center text-center transition-all duration-300 border ${
     isLight
-      ? 'bg-white border-slate-200/90 hover:border-cyan-400 hover:shadow-xl hover:shadow-cyan-500/10 hover:-translate-y-1.5'
-      : 'bg-slate-900/80 border-slate-800/90 hover:border-cyan-500/50 hover:shadow-2xl hover:shadow-cyan-950/40 hover:-translate-y-1.5 backdrop-blur-sm'
+      ? 'bg-white border-slate-200/90 hover:border-indigo-400 hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1.5'
+      : 'bg-slate-900/80 border-slate-800/90 hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-950/40 hover:-translate-y-1.5 backdrop-blur-sm'
   }`;
   const iconBoxClass = `w-16 h-16 rounded-2xl flex items-center justify-center mb-5 shadow-xs transition-transform duration-300 group-hover:scale-110 ${
     isLight ? 'bg-slate-100/90' : 'bg-slate-800/80 border border-slate-700/60'
@@ -84,7 +84,7 @@ export default function FeaturesGrid() {
           <button
             type="button"
             onClick={() => refetch()}
-            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/30 hover:bg-cyan-500/20 transition-all"
+            className="px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-500 border border-indigo-500/30 hover:bg-indigo-500/20 transition-all"
           >
             Try again
           </button>
@@ -99,13 +99,13 @@ export default function FeaturesGrid() {
               <div className={iconBoxClass}>
                 <FeatureIcon
                   icon={item.icon}
-                  className={`h-7 w-7 ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`}
+                  className={`h-7 w-7 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`}
                 />
               </div>
 
               <h3
                 className={`text-base sm:text-lg font-extrabold mb-2.5 tracking-tight transition-colors ${
-                  isLight ? 'text-slate-900 group-hover:text-cyan-700' : 'text-white group-hover:text-cyan-400'
+                  isLight ? 'text-slate-900 group-hover:text-indigo-700' : 'text-white group-hover:text-indigo-400'
                 }`}
               >
                 {item.title}

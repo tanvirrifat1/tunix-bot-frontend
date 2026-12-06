@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { CustomerOrder, OrderInput, OrderItem } from './types';
 import { PRODUCTS } from '@/data/products';
+import { formatPrice } from '@/lib/currency';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
@@ -134,7 +135,7 @@ export async function createOrder(
     subtotal += itemSubtotal;
   }
 
-  // Flat or Free shipping over $150
+  // Flat or Free shipping over ৳150
   const shippingFee = subtotal >= 150 ? 0 : 15;
   const totalAmount = subtotal + shippingFee;
 
@@ -144,7 +145,7 @@ export async function createOrder(
   // Pre-fill WhatsApp message link for customer support
   const waPhone = '8801904482088'; // official Zovion Tech WhatsApp support desk
   const waText = encodeURIComponent(
-    `Hello Zovion Tech Support! I have placed an order #${orderNumber} for $${totalAmount}. My name is ${fullName}.`
+    `Hello Zovion Tech Support! I have placed an order #${orderNumber} for ${formatPrice(totalAmount)}. My name is ${fullName}.`
   );
   const whatsappQueryUrl = `https://wa.me/${waPhone}?text=${waText}`;
 

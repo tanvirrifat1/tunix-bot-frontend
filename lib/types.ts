@@ -151,3 +151,15 @@ export interface CreateContactRequest {
   email?: string;
   message: string;
 }
+
+/** Policy as returned by GET /policy/get/:type */
+export type PolicyType = 'terms-and-conditions' | 'privacy-policy' | 'return-policy';
+
+export interface ApiPolicy {
+  _id: string;
+  type: PolicyType;
+  title: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}

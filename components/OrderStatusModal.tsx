@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Search, ShieldCheck, MessageCircle, AlertCircle } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { formatPrice } from '@/lib/currency';
 
 interface OrderStatusModalProps {
   isOpen: boolean;
@@ -91,8 +92,8 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
               <div
                 className={`h-8 w-8 rounded-lg flex items-center justify-center border ${
                   isLight
-                    ? 'bg-cyan-50 border-cyan-200 text-cyan-600'
-                    : 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400'
+                    ? 'bg-indigo-50 border-indigo-200 text-indigo-600'
+                    : 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400'
                 }`}
               >
                 <Search className="h-4 w-4" />
@@ -133,8 +134,8 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
                 onChange={(e) => setOrderNumber(e.target.value)}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-sm border focus:outline-none transition-colors ${
                   isLight
-                    ? 'bg-white border-slate-300 text-slate-900 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white focus:border-cyan-500'
+                    ? 'bg-white border-slate-300 text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500'
+                    : 'bg-slate-950 border-slate-700 text-white focus:border-indigo-500'
                 }`}
                 required
               />
@@ -155,8 +156,8 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
                 onChange={(e) => setPhone(e.target.value)}
                 className={`w-full px-3.5 py-2.5 rounded-xl text-sm border focus:outline-none transition-colors ${
                   isLight
-                    ? 'bg-white border-slate-300 text-slate-900 focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white focus:border-cyan-500'
+                    ? 'bg-white border-slate-300 text-slate-900 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500'
+                    : 'bg-slate-950 border-slate-700 text-white focus:border-indigo-500'
                 }`}
                 required
               />
@@ -172,7 +173,7 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer always-white shadow-md shadow-cyan-600/20"
+              className="w-full py-2.5 px-4 rounded-xl text-sm font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white flex items-center justify-center gap-2 hover:brightness-110 transition-all disabled:opacity-50 cursor-pointer always-white shadow-md shadow-indigo-600/20"
             >
               {loading ? (
                 <span>Verifying...</span>
@@ -189,19 +190,19 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
           {result && (
             <div
               className={`mt-6 p-4 rounded-xl border text-left space-y-3 animate-fade-in ${
-                isLight ? 'bg-slate-50 border-cyan-300/60' : 'bg-slate-950/90 border-cyan-500/30'
+                isLight ? 'bg-slate-50 border-indigo-300/60' : 'bg-slate-950/90 border-indigo-500/30'
               }`}
             >
               <div className="flex items-center justify-between">
                 <div>
                   <span className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Order ID:</span>
-                  <p className="text-sm font-mono font-bold text-cyan-600">{result.orderNumber}</p>
+                  <p className="text-sm font-mono font-bold text-indigo-600">{result.orderNumber}</p>
                 </div>
                 <div
                   className={`px-2.5 py-1 rounded-full text-xs font-bold border ${
                     isLight
-                      ? 'bg-cyan-100 text-cyan-800 border-cyan-200'
-                      : 'bg-cyan-950 text-cyan-300 border border-cyan-800'
+                      ? 'bg-indigo-100 text-indigo-800 border-indigo-200'
+                      : 'bg-indigo-950 text-indigo-300 border border-indigo-800'
                   }`}
                 >
                   {result.status}
@@ -215,9 +216,9 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
                     isLight ? 'text-slate-500' : 'text-slate-400'
                   }`}
                 >
-                  <div className="text-cyan-600 font-bold">Confirmed</div>
-                  <div className={['Processing', 'Shipped', 'Delivered'].includes(result.status) ? 'text-cyan-600 font-bold' : ''}>Processing</div>
-                  <div className={['Shipped', 'Delivered'].includes(result.status) ? 'text-cyan-600 font-bold' : ''}>Shipped</div>
+                  <div className="text-indigo-600 font-bold">Confirmed</div>
+                  <div className={['Processing', 'Shipped', 'Delivered'].includes(result.status) ? 'text-indigo-600 font-bold' : ''}>Processing</div>
+                  <div className={['Shipped', 'Delivered'].includes(result.status) ? 'text-indigo-600 font-bold' : ''}>Shipped</div>
                   <div className={result.status === 'Delivered' ? 'text-emerald-600 font-bold' : ''}>Delivered</div>
                 </div>
                 <div
@@ -226,7 +227,7 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
                   }`}
                 >
                   <div
-                    className="h-full bg-cyan-500 rounded-full"
+                    className="h-full bg-indigo-500 rounded-full"
                     style={{
                       width:
                         result.status === 'Delivered'
@@ -256,7 +257,7 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
                 </div>
                 <div className="flex justify-between">
                   <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>Total Amount:</span>
-                  <span className="font-bold text-cyan-600">${result.totalAmount} ({result.paymentMethod})</span>
+                  <span className="font-bold text-indigo-600">{formatPrice(result.totalAmount)} ({result.paymentMethod})</span>
                 </div>
                 <div className="flex justify-between">
                   <span className={isLight ? 'text-slate-500' : 'text-slate-400'}>Items:</span>
@@ -295,7 +296,7 @@ export default function OrderStatusModal({ isOpen, onClose }: OrderStatusModalPr
                 isLight ? 'text-slate-500' : 'text-slate-500'
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-cyan-500" />
+              <ShieldCheck className="h-3.5 w-3.5 text-indigo-500" />
               Private & masked order tracking. Zero public data exposure.
             </span>
           </div>

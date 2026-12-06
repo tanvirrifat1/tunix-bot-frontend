@@ -15,6 +15,10 @@ import { useGetAllProductsQuery, useGetProductDetailsQuery } from '@/redux/api/p
 import { toRobotProduct } from '@/lib/productMapper';
 import ProductDetailActions from './ProductDetailActions';
 import ProductImageGallery from './ProductImageGallery';
+import { formatPrice } from '@/lib/currency';
+
+// At or below this many units the stock count is shown as a "low stock" warning.
+const LOW_STOCK = 5;
 
 export function ProductDetailsSkeleton() {
   return (
@@ -62,14 +66,14 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
             <button
               type="button"
               onClick={() => refetch()}
-              className="rounded-xl bg-cyan-500 px-5 py-2.5 text-sm font-bold text-white hover:brightness-110"
+              className="rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-bold text-white hover:brightness-110"
             >
               Try again
             </button>
           )}
           <Link
             href="/#robots"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:border-cyan-500/60"
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:border-indigo-500/60"
           >
             <ArrowLeft className="h-4 w-4" /> Back to robots
           </Link>
@@ -82,7 +86,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
   const isOutOfStock = !product.inStock || product.stockCount <= 0;
   const relatedProducts = (allProducts?.data ?? []).filter((p) => p._id !== product.id).slice(0, 3);
   const waInquiryUrl = `https://wa.me/8801904482088?text=${encodeURIComponent(
-    `Hi Zovion Tech! I'm interested in the ${product.name} ($${product.price}). Could you answer a quick question?`
+    `Hi Zovion Tech! I'm interested in the ${product.name} (${formatPrice(product.price)}). Could you answer a quick question?`
   )}`;
   const specs = product.technicalSpecs;
 
@@ -98,7 +102,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
           Robots
         </Link>
         <span>/</span>
-        <span className="text-cyan-400 font-medium truncate">{product.name}</span>
+        <span className="text-indigo-400 font-medium truncate">{product.name}</span>
       </div>
 
       {/* Main Product Showcase Grid */}
@@ -113,7 +117,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
           <div>
             <div className="flex items-center gap-2 mb-2">
               {product.category && (
-                <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-950/60 px-2.5 py-1 rounded-md border border-cyan-800/50">
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-400 bg-indigo-950/60 px-2.5 py-1 rounded-md border border-indigo-800/50">
                   {product.category}
                 </span>
               )}
@@ -138,9 +142,9 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
           {/* Pricing Box */}
           <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-baseline justify-between">
             <div className="flex items-baseline gap-3">
-              <span className="text-3xl sm:text-4xl font-black text-cyan-400">${product.price}</span>
+              <span className="text-3xl sm:text-4xl font-black text-indigo-400">{formatPrice(product.price)}</span>
               {product.originalPrice && (
-                <span className="text-lg text-slate-500 line-through">${product.originalPrice}</span>
+                <span className="text-lg text-slate-500 line-through">{formatPrice(product.originalPrice)}</span>
               )}
             </div>
 
@@ -153,9 +157,26 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
                   <span className="text-[11px] text-slate-400">Restock arriving soon</span>
                 </>
               ) : (
-                <span className="text-xs font-semibold text-emerald-400 block">
-                  ● In Stock ({product.stockCount} units available)
-                </span>
+                <div className="flex flex-col items-end">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    In stock
+                  </span>
+                  <span
+                    className={`text-2xl font-black leading-tight ${
+                      product.stockCount <= LOW_STOCK ? 'text-amber-500' : 'text-emerald-500'
+                    }`}
+                  >
+                    {product.stockCount}{' '}
+                    <span className="text-xs font-semibold">
+                      {product.stockCount === 1 ? 'unit' : 'units'}
+                    </span>
+                  </span>
+                  {product.stockCount <= LOW_STOCK && (
+                    <span className="text-[11px] font-semibold text-amber-500">
+                      Only {product.stockCount} left, order soon
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           </div>
@@ -174,7 +195,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
               <ul className="space-y-2">
                 {product.features.map((feat, i) => (
                   <li key={i} className="flex items-start gap-2 text-xs text-slate-300">
-                    <CheckCircle2 className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -205,7 +226,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
         {specs && (
           <div className="p-6 rounded-3xl bg-slate-900/70 border border-slate-800 space-y-4">
             <div className="flex items-center gap-2">
-              <Cpu className="h-5 w-5 text-cyan-400" />
+              <Cpu className="h-5 w-5 text-indigo-400" />
               <h3 className="text-base font-bold text-white">Technical Specifications</h3>
             </div>
 
@@ -261,7 +282,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
         <div className="pt-8 border-t border-slate-800 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl sm:text-2xl font-bold text-white">Other Desk Companions</h2>
-            <Link href="/#robots" className="text-xs font-semibold text-cyan-400 hover:text-cyan-300">
+            <Link href="/#robots" className="text-xs font-semibold text-indigo-400 hover:text-indigo-300">
               View All →
             </Link>
           </div>
@@ -271,7 +292,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
               <Link
                 key={rel._id}
                 href={`/shop/${rel._id}`}
-                className="group rounded-3xl border border-slate-800 bg-slate-900/70 overflow-hidden hover:border-cyan-500/50 transition-colors"
+                className="group rounded-3xl border border-slate-800 bg-slate-900/70 overflow-hidden hover:border-indigo-500/50 transition-colors"
               >
                 <div className="relative aspect-[4/3] bg-slate-950">
                   {rel.image?.[0] && (
@@ -287,7 +308,7 @@ export default function ProductDetails({ params }: { params: Promise<{ id: strin
                 <div className="p-4 space-y-1">
                   <h3 className="text-sm font-bold text-white">{rel.name}</h3>
                   <p className="text-xs text-slate-400 line-clamp-1">{rel.tagline}</p>
-                  <p className="text-sm font-black text-cyan-400">${rel.price}</p>
+                  <p className="text-sm font-black text-indigo-400">{formatPrice(rel.price)}</p>
                 </div>
               </Link>
             ))}

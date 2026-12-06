@@ -25,6 +25,7 @@ import { useStockModal } from '@/context/StockModalContext';
 import { useGetProductDetailsQuery } from '@/redux/api/productApi';
 import { useCreateOrderMutation } from '@/redux/api/orderApi';
 import { toRobotProduct } from '@/lib/productMapper';
+import { formatPrice } from '@/lib/currency';
 
 const DELIVERY_AREAS = [
   { id: 'inside-dhaka', label: 'Inside Dhaka', labelBn: 'ঢাকার ভিতরে', fee: 60 },
@@ -209,11 +210,11 @@ function OrderFormContent() {
         <div
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold mb-2 border ${
             isLight
-              ? 'bg-cyan-50 border-cyan-200 text-cyan-800'
-              : 'bg-cyan-950/70 border-cyan-800/50 text-cyan-300'
+              ? 'bg-indigo-50 border-indigo-200 text-indigo-800'
+              : 'bg-indigo-950/70 border-indigo-800/50 text-indigo-300'
           }`}
         >
-          <Zap className={`h-3.5 w-3.5 ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`} />
+          <Zap className={`h-3.5 w-3.5 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
           <span>Frictionless 1-Step Guest Checkout</span>
         </div>
         <h1
@@ -280,7 +281,7 @@ function OrderFormContent() {
                   isLight ? 'text-slate-700' : 'text-slate-200'
                 }`}
               >
-                Full Name <span className="text-cyan-500">*</span>
+                Full Name <span className="text-indigo-500">*</span>
               </label>
               <input
                 type="text"
@@ -290,8 +291,8 @@ function OrderFormContent() {
                 onChange={(e) => setFullName(e.target.value)}
                 className={`w-full px-4 py-2.5 rounded-xl text-sm border focus:outline-none transition-colors ${
                   isLight
-                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-500'
+                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-indigo-500'
+                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500'
                 }`}
               />
             </div>
@@ -303,7 +304,7 @@ function OrderFormContent() {
                   isLight ? 'text-slate-700' : 'text-slate-200'
                 }`}
               >
-                Phone Number (For Delivery Confirmation) <span className="text-cyan-500">*</span>
+                Phone Number (For Delivery Confirmation) <span className="text-indigo-500">*</span>
               </label>
               <input
                 type="tel"
@@ -313,8 +314,8 @@ function OrderFormContent() {
                 onChange={(e) => setPhone(e.target.value)}
                 className={`w-full px-4 py-2.5 rounded-xl text-sm border focus:outline-none transition-colors ${
                   isLight
-                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-500'
+                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-indigo-500'
+                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500'
                 }`}
               />
               <span className={`text-[11px] mt-1 block ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -329,7 +330,7 @@ function OrderFormContent() {
                   isLight ? 'text-slate-700' : 'text-slate-200'
                 }`}
               >
-                Full Delivery Address <span className="text-cyan-500">*</span>
+                Full Delivery Address <span className="text-indigo-500">*</span>
               </label>
               <textarea
                 required
@@ -339,8 +340,8 @@ function OrderFormContent() {
                 onChange={(e) => setDeliveryAddress(e.target.value)}
                 className={`w-full px-4 py-2.5 rounded-xl text-sm border focus:outline-none transition-colors ${
                   isLight
-                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-500'
+                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-indigo-500'
+                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500'
                 }`}
               />
             </div>
@@ -366,8 +367,8 @@ function OrderFormContent() {
                 onChange={(e) => setEmail(e.target.value)}
                 className={`w-full px-4 py-2.5 rounded-xl text-sm border focus:outline-none transition-colors ${
                   isLight
-                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-500'
+                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-indigo-500'
+                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500'
                 }`}
               />
             </div>
@@ -393,8 +394,8 @@ function OrderFormContent() {
                 onChange={(e) => setOrderNotes(e.target.value)}
                 className={`w-full px-4 py-2.5 rounded-xl text-sm border focus:outline-none transition-colors ${
                   isLight
-                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-500'
-                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-cyan-500'
+                    ? 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-indigo-500'
+                    : 'bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500'
                 }`}
               />
             </div>
@@ -406,7 +407,7 @@ function OrderFormContent() {
                   isLight ? 'text-slate-700' : 'text-slate-200'
                 }`}
               >
-                Delivery Area (ডেলিভারি এলাকা) <span className="text-cyan-500">*</span>
+                Delivery Area (ডেলিভারি এলাকা) <span className="text-indigo-500">*</span>
               </legend>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {DELIVERY_AREAS.map((area) => {
@@ -417,11 +418,11 @@ function OrderFormContent() {
                       className={`p-4 rounded-2xl border flex items-center justify-between gap-3 cursor-pointer transition-all ${
                         isSelected
                           ? isLight
-                            ? 'bg-cyan-50 border-cyan-500 ring-2 ring-cyan-500/20'
-                            : 'bg-cyan-950/40 border-cyan-500 ring-2 ring-cyan-500/20'
+                            ? 'bg-indigo-50 border-indigo-500 ring-2 ring-indigo-500/20'
+                            : 'bg-indigo-950/40 border-indigo-500 ring-2 ring-indigo-500/20'
                           : isLight
-                          ? 'bg-white border-slate-300 hover:border-cyan-500'
-                          : 'bg-slate-950 border-slate-700 hover:border-cyan-500'
+                          ? 'bg-white border-slate-300 hover:border-indigo-500'
+                          : 'bg-slate-950 border-slate-700 hover:border-indigo-500'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -434,7 +435,7 @@ function OrderFormContent() {
                             setDeliveryArea(area.id);
                             setErrorMessage(null);
                           }}
-                          className="h-4 w-4 accent-cyan-500"
+                          className="h-4 w-4 accent-indigo-500"
                         />
                         <div>
                           <span
@@ -449,7 +450,7 @@ function OrderFormContent() {
                           </span>
                         </div>
                       </div>
-                      <span className="text-sm font-bold text-cyan-500">${area.fee}</span>
+                      <span className="text-sm font-bold text-indigo-500">{formatPrice(area.fee)}</span>
                     </label>
                   );
                 })}
@@ -468,8 +469,8 @@ function OrderFormContent() {
               <div
                 className={`p-4 rounded-2xl border flex items-center justify-between gap-4 transition-all ${
                   isLight
-                    ? 'bg-cyan-50/70 border-cyan-400 ring-1 ring-cyan-400/50 shadow-xs'
-                    : 'bg-cyan-950/40 border-cyan-500/80 text-white shadow-sm ring-1 ring-cyan-500/40'
+                    ? 'bg-indigo-50/70 border-indigo-400 ring-1 ring-indigo-400/50 shadow-xs'
+                    : 'bg-indigo-950/40 border-indigo-500/80 text-white shadow-sm ring-1 ring-indigo-500/40'
                 }`}
               >
                 <div className="flex items-center gap-3.5">
@@ -547,7 +548,7 @@ function OrderFormContent() {
                 className={`w-full py-4 px-6 rounded-2xl font-black text-base flex items-center justify-center gap-2 transition-all cursor-pointer ${
                   hasOutOfStock
                     ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30'
-                    : 'bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 text-white hover:brightness-110 shadow-xl shadow-cyan-500/30 always-white disabled:opacity-50'
+                    : 'bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white hover:brightness-110 shadow-xl shadow-indigo-500/30 always-white disabled:opacity-50'
                 }`}
               >
                 {loading ? (
@@ -560,7 +561,7 @@ function OrderFormContent() {
                 ) : (
                   <>
                     <Zap className="h-5 w-5 fill-white text-white" />
-                    <span>Confirm & Place Order (${totalAmount})</span>
+                    <span>Confirm & Place Order ({formatPrice(totalAmount)})</span>
                   </>
                 )}
               </button>
@@ -568,12 +569,12 @@ function OrderFormContent() {
 
             <p className={`text-center text-[11px] pt-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
               By placing this order, you agree to our{' '}
-              <Link href="/privacy-policy" className="text-cyan-600 underline">
+              <Link href="/privacy-policy" className="text-indigo-600 underline">
                 Privacy
               </Link>{' '}
               and{' '}
-              <Link href="/shipping-return-policy" className="text-cyan-600 underline">
-                Shipping
+              <Link href="/shipping-return-policy" className="text-indigo-600 underline">
+                Return
               </Link>{' '}
               policies.
             </p>
@@ -595,7 +596,7 @@ function OrderFormContent() {
               }`}
             >
               <span>Order Summary</span>
-              <span className={`text-xs normal-case font-medium ${isLight ? 'text-cyan-700' : 'text-cyan-400'}`}>
+              <span className={`text-xs normal-case font-medium ${isLight ? 'text-indigo-700' : 'text-indigo-400'}`}>
                 {orderItems.reduce((acc, i) => acc + i.quantity, 0)} items
               </span>
             </h3>
@@ -615,7 +616,7 @@ function OrderFormContent() {
                 <p className="font-medium">No robots selected yet.</p>
                 <Link
                   href="/#robots"
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500/10 text-cyan-500 border border-cyan-500/30 hover:bg-cyan-500/20 transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-500/10 text-indigo-500 border border-indigo-500/30 hover:bg-indigo-500/20 transition-all inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Bot className="h-3.5 w-3.5" />
                   <span>Browse Robots</span>
@@ -647,8 +648,8 @@ function OrderFormContent() {
                       >
                         {item.product.name}
                       </h4>
-                      <p className={`text-[11px] font-bold ${isLight ? 'text-cyan-700' : 'text-cyan-400'}`}>
-                        ${item.product.price} each
+                      <p className={`text-[11px] font-bold ${isLight ? 'text-indigo-700' : 'text-indigo-400'}`}>
+                        {formatPrice(item.product.price)} each
                       </p>
 
                       {(!item.product.inStock || item.product.stockCount <= 0) && (
@@ -700,7 +701,7 @@ function OrderFormContent() {
 
                     <div className="text-right shrink-0">
                       <span className={`text-xs font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                        ${item.product.price * item.quantity}
+                        {formatPrice(item.product.price * item.quantity)}
                       </span>
                     </div>
                   </div>
@@ -723,7 +724,7 @@ function OrderFormContent() {
                   Delivery Charge{selectedArea ? ` (${selectedArea.label})` : ''}
                 </span>
                 <span className={`font-semibold ${isLight ? 'text-slate-800' : 'text-slate-200'}`}>
-                  {selectedArea ? `$${shippingFee}` : 'Select area'}
+                  {selectedArea ? formatPrice(shippingFee) : 'Select area'}
                 </span>
               </div>
               <div
@@ -732,8 +733,8 @@ function OrderFormContent() {
                 }`}
               >
                 <span>Total Payable</span>
-                <span className={`font-extrabold text-lg ${isLight ? 'text-cyan-700' : 'text-cyan-400'}`}>
-                  ${totalAmount}
+                <span className={`font-extrabold text-lg ${isLight ? 'text-indigo-700' : 'text-indigo-400'}`}>
+                  {formatPrice(totalAmount)}
                 </span>
               </div>
             </div>
@@ -783,7 +784,7 @@ export default function OrderPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[50vh] flex items-center justify-center text-cyan-500">
+        <div className="min-h-[50vh] flex items-center justify-center text-indigo-500">
           Loading order form...
         </div>
       }

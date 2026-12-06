@@ -62,11 +62,11 @@ export default function InteractiveHeroRobot() {
   const getGlowColor = () => {
     switch (emotion) {
       case 'happy':
-        return '#06b6d4'; // Cyan
+        return '#818cf8'; // Cyan
       case 'excited':
         return '#10b981'; // Emerald
       case 'wink':
-        return '#38bdf8'; // Sky blue
+        return '#a78bfa'; // Sky blue
       case 'focus':
         return '#a855f7'; // Purple
       case 'sleep':
@@ -74,7 +74,7 @@ export default function InteractiveHeroRobot() {
       case 'curious':
         return '#f59e0b'; // Amber
       default:
-        return '#06b6d4';
+        return '#818cf8';
     }
   };
 
@@ -87,7 +87,7 @@ export default function InteractiveHeroRobot() {
         className={`relative z-10 w-full max-w-sm sm:max-w-md mx-auto p-6 sm:p-8 rounded-3xl border shadow-2xl backdrop-blur-xl transition-colors ${
           isLight
             ? 'bg-white/95 border-slate-200/90 shadow-xl'
-            : 'glass-panel border-cyan-500/20 shadow-cyan-950/50'
+            : 'glass-panel border-indigo-500/20 shadow-indigo-950/50'
         }`}
       >
         {/* Glow ambient circle behind head */}
@@ -123,7 +123,7 @@ export default function InteractiveHeroRobot() {
           {/* OLED Glass Face Screen (Always pitch black OLED) */}
           <div className="robot-head-screen keep-dark-surface always-white relative w-full h-full rounded-[28px] bg-black border border-slate-800 flex items-center justify-center overflow-hidden shadow-2xl">
             {/* Subtle Screen Scanline Effect */}
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-900/5 to-transparent pointer-events-none opacity-40" />
+            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-indigo-900/5 to-transparent pointer-events-none opacity-40" />
 
             {/* Glowing Emotive Eyes */}
             <div className="relative flex items-center justify-center gap-8 sm:gap-10">
@@ -237,10 +237,10 @@ export default function InteractiveHeroRobot() {
         {/* Robot Chassis Base / Legs */}
         <div className="mt-4 flex justify-center gap-6">
           <div className="w-12 h-7 bg-slate-800 rounded-t-xl border border-slate-700 shadow-inner flex items-center justify-center">
-            <div className="w-6 h-1.5 bg-cyan-500/40 rounded-full" />
+            <div className="w-6 h-1.5 bg-indigo-500/40 rounded-full" />
           </div>
           <div className="w-12 h-7 bg-slate-800 rounded-t-xl border border-slate-700 shadow-inner flex items-center justify-center">
-            <div className="w-6 h-1.5 bg-cyan-500/40 rounded-full" />
+            <div className="w-6 h-1.5 bg-indigo-500/40 rounded-full" />
           </div>
         </div>
 
@@ -248,7 +248,7 @@ export default function InteractiveHeroRobot() {
         <div className={`mt-6 pt-5 border-t ${isLight ? 'border-slate-200' : 'border-slate-800/80'}`}>
           <div className="flex items-center justify-between mb-3 text-xs">
             <span className={`font-medium flex items-center gap-1.5 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-              <Sparkles className={`h-3.5 w-3.5 ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`} />
+              <Sparkles className={`h-3.5 w-3.5 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
               Live Reaction Matrix:
             </span>
 
@@ -262,7 +262,7 @@ export default function InteractiveHeroRobot() {
             >
               {soundEnabled ? (
                 <>
-                  <Volume2 className={`h-3.5 w-3.5 ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`} />
+                  <Volume2 className={`h-3.5 w-3.5 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
                   <span className="text-[11px]">Sound On</span>
                 </>
               ) : (
@@ -281,8 +281,8 @@ export default function InteractiveHeroRobot() {
               className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all ${
                 emotion === 'happy'
                   ? isLight
-                    ? 'bg-cyan-50 text-cyan-800 border border-cyan-300 font-semibold shadow-xs'
-                    : 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 shadow-sm shadow-cyan-500/20'
+                    ? 'bg-indigo-50 text-indigo-800 border border-indigo-300 font-semibold shadow-xs'
+                    : 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/50 shadow-sm shadow-indigo-500/20'
                   : isLight
                   ? 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200'
                   : 'bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700'
@@ -329,8 +329,8 @@ export default function InteractiveHeroRobot() {
               className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all ${
                 emotion === 'wink'
                   ? isLight
-                    ? 'bg-sky-50 text-sky-800 border border-sky-300 font-semibold shadow-xs'
-                    : 'bg-sky-500/20 text-sky-300 border border-sky-500/50 shadow-sm shadow-sky-500/20'
+                    ? 'bg-violet-50 text-violet-800 border border-violet-300 font-semibold shadow-xs'
+                    : 'bg-violet-500/20 text-violet-300 border border-violet-500/50 shadow-sm shadow-violet-500/20'
                   : isLight
                   ? 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 border border-slate-200'
                   : 'bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700'

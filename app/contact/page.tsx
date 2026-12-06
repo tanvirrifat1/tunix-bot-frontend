@@ -62,8 +62,8 @@ export default function ContactPage() {
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 space-y-14">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950/70 border border-cyan-800/60 text-cyan-300 text-xs font-semibold">
-          <MessageCircle className="h-3.5 w-3.5 text-cyan-400" />
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-950/70 border border-indigo-800/60 text-indigo-300 text-xs font-semibold">
+          <MessageCircle className="h-3.5 w-3.5 text-indigo-400" />
           <span>Customer & Order Support</span>
         </div>
 
@@ -111,7 +111,7 @@ export default function ContactPage() {
           {/* Details Card */}
           <div className="glass-panel rounded-3xl p-6 border border-slate-800 space-y-4 text-xs text-slate-300">
             <div className="flex items-start gap-3">
-              <Mail className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+              <Mail className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
               <div>
                 <strong className="text-white block">Email Support</strong>
                 <span>support@zoviontech.com</span>
@@ -119,7 +119,7 @@ export default function ContactPage() {
             </div>
 
             <div className="flex items-start gap-3 pt-3 border-t border-slate-800">
-              <Clock className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+              <Clock className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
               <div>
                 <strong className="text-white block">Operating Hours</strong>
                 <span>Everyday: 9:00 AM – 10:00 PM (Local Time)</span>
@@ -127,7 +127,7 @@ export default function ContactPage() {
             </div>
 
             <div className="flex items-start gap-3 pt-3 border-t border-slate-800">
-              <MapPin className="h-4 w-4 text-cyan-400 shrink-0 mt-0.5" />
+              <MapPin className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
               <div>
                 <strong className="text-white block">Robotics Lab & Dispatch Hub</strong>
                 <span>Zovion Tech Center, Sector 4, Uttara, Dhaka 1230</span>
@@ -139,7 +139,7 @@ export default function ContactPage() {
         {/* Right Column: Contact Inquiry Form */}
         <div className="lg:col-span-7 glass-panel rounded-3xl p-6 sm:p-8 border border-slate-800 space-y-6">
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Bot className="h-5 w-5 text-cyan-400" />
+            <Bot className="h-5 w-5 text-indigo-400" />
             Send Us an Inquiry Message
           </h2>
 
@@ -153,7 +153,7 @@ export default function ContactPage() {
               <button
                 type="button"
                 onClick={handleSendAnother}
-                className="mt-2 text-xs text-cyan-400 underline font-semibold"
+                className="mt-2 text-xs text-indigo-400 underline font-semibold"
               >
                 Send another inquiry
               </button>
@@ -169,7 +169,7 @@ export default function ContactPage() {
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -182,7 +182,7 @@ export default function ContactPage() {
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -200,7 +200,7 @@ export default function ContactPage() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -213,7 +213,7 @@ export default function ContactPage() {
                   rows={4}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-500"
+                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
 
@@ -230,7 +230,7 @@ export default function ContactPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3 px-5 rounded-xl font-bold text-xs bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="w-full py-3 px-5 rounded-xl font-bold text-xs bg-indigo-500 hover:bg-indigo-400 text-slate-950 flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { X, PackageX, MessageCircle, ArrowRight, AlertTriangle } from 'lucide-react';
 import { RobotProduct } from '@/lib/types';
 import { useTheme } from '@/context/ThemeContext';
+import { formatPrice } from '@/lib/currency';
 
 interface StockOutModalProps {
   isOpen: boolean;
@@ -121,7 +122,7 @@ export default function StockOutModal({ isOpen, product, onClose }: StockOutModa
                 {product.name}
               </h4>
               <p className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-                ${product.price} • {product.category}
+                {formatPrice(product.price)} • {product.category}
               </p>
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-500 mt-0.5">
                 <AlertTriangle className="h-3 w-3" /> 0 Units Available

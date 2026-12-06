@@ -7,6 +7,7 @@ import { RobotProduct } from '@/lib/types';
 import { useCart } from '@/context/CartContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useStockModal } from '@/context/StockModalContext';
+import { formatPrice } from '@/lib/currency';
 
 export default function ProductDetailActions({ product }: { product: RobotProduct }) {
   const [quantity, setQuantity] = useState(1);
@@ -112,7 +113,7 @@ export default function ProductDetailActions({ product }: { product: RobotProduc
           </button>
         </div>
         <span className={`text-xs ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
-          Subtotal: <strong className={isLight ? 'text-cyan-700 font-bold' : 'text-cyan-400 font-bold'}>${product.price * quantity}</strong>
+          Subtotal: <strong className={isLight ? 'text-indigo-700 font-bold' : 'text-indigo-400 font-bold'}>{formatPrice(product.price * quantity)}</strong>
         </span>
       </div>
 
@@ -121,7 +122,7 @@ export default function ProductDetailActions({ product }: { product: RobotProduc
         {/* Instant 1-Step Guest Order */}
         <Link
           href={`/order?quickBuy=${product.id}&qty=${quantity}`}
-          className="py-3 px-5 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 text-white hover:brightness-110 shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 always-white"
+          className="py-3 px-5 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white hover:brightness-110 shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 always-white"
         >
           <Zap className="h-4 w-4 fill-white text-white" />
           <span>Fast Order (No Login)</span>
@@ -134,10 +135,10 @@ export default function ProductDetailActions({ product }: { product: RobotProduc
           className={`py-3 px-5 rounded-xl font-semibold text-sm border flex items-center justify-center gap-2 transition-all cursor-pointer ${
             isLight
               ? 'bg-slate-100 hover:bg-slate-200 text-slate-800 border-slate-200'
-              : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-700 hover:border-cyan-500/50'
+              : 'bg-slate-800 hover:bg-slate-700 text-white border-slate-700 hover:border-indigo-500/50'
           }`}
         >
-          <ShoppingBag className={`h-4 w-4 ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`} />
+          <ShoppingBag className={`h-4 w-4 ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} />
           <span>Add to Bag</span>
         </button>
       </div>

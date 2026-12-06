@@ -8,6 +8,7 @@ import { RobotProduct } from '@/lib/types';
 import { useCart } from '@/context/CartContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useStockModal } from '@/context/StockModalContext';
+import { formatPrice } from '@/lib/currency';
 
 interface ProductCardProps {
   product: RobotProduct;
@@ -25,8 +26,8 @@ export default function ProductCard({ product }: ProductCardProps) {
     <div
       className={`group glass-card rounded-2xl overflow-hidden flex flex-col h-full border transition-all duration-300 ${
         isLight
-          ? 'border-slate-200/90 shadow-sm hover:shadow-xl hover:border-cyan-400/80 bg-white'
-          : 'border-slate-800/80 hover:border-cyan-500/40'
+          ? 'border-slate-200/90 shadow-sm hover:shadow-xl hover:border-indigo-400/80 bg-white'
+          : 'border-slate-800/80 hover:border-indigo-500/40'
       }`}
     >
       {/* Product Image Area */}
@@ -36,7 +37,7 @@ export default function ProductCard({ product }: ProductCardProps) {
         }`}
       >
         {/* Glow behind image on hover */}
-        <div className="absolute inset-0 bg-radial from-cyan-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+        <div className="absolute inset-0 bg-radial from-indigo-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
         <Link href={`/shop/${product.slug}`} className="relative w-full h-full block">
           <Image
@@ -96,7 +97,7 @@ export default function ProductCard({ product }: ProductCardProps) {
           <Link
             href={`/shop/${product.slug}`}
             className={`block transition-colors ${
-              isLight ? 'group-hover:text-cyan-600' : 'group-hover:text-cyan-400'
+              isLight ? 'group-hover:text-indigo-600' : 'group-hover:text-indigo-400'
             }`}
           >
             <h3
@@ -132,7 +133,7 @@ export default function ProductCard({ product }: ProductCardProps) {
               >
                 <CheckCircle2
                   className={`h-3 w-3 shrink-0 mt-0.5 ${
-                    isLight ? 'text-cyan-600' : 'text-cyan-400'
+                    isLight ? 'text-indigo-600' : 'text-indigo-400'
                   }`}
                 />
                 <span className="line-clamp-1">{feat}</span>
@@ -150,14 +151,14 @@ export default function ProductCard({ product }: ProductCardProps) {
           <div className="flex items-baseline gap-2 mb-3">
             <span
               className={`text-2xl font-black tracking-tight ${
-                isLight ? 'text-cyan-600' : 'text-cyan-400'
+                isLight ? 'text-indigo-600' : 'text-indigo-400'
               }`}
             >
-              ${product.price}
+              {formatPrice(product.price)}
             </span>
             {product.originalPrice && (
               <span className={`text-sm line-through ${isLight ? 'text-slate-400' : 'text-slate-500'}`}>
-                ${product.originalPrice}
+                {formatPrice(product.originalPrice)}
               </span>
             )}
             {isOutOfStock ? (
@@ -188,7 +189,7 @@ export default function ProductCard({ product }: ProductCardProps) {
             ) : (
               <Link
                 href={`/order?quickBuy=${product.id}`}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-600/20 hover:brightness-110 transition-all always-white"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-500 to-violet-600 text-white shadow-md shadow-indigo-600/20 hover:brightness-110 transition-all always-white"
               >
                 <Zap className="h-3.5 w-3.5 fill-white text-white" />
                 <span>Order Now</span>
@@ -210,12 +211,12 @@ export default function ProductCard({ product }: ProductCardProps) {
                   ? 'opacity-70 hover:opacity-100 bg-slate-800 text-slate-400 border-slate-700'
                   : isLight
                   ? 'bg-slate-100 hover:bg-slate-200/80 text-slate-700 hover:text-slate-900 border-slate-200'
-                  : 'bg-slate-800 text-slate-200 border-slate-700 hover:border-cyan-500/50 hover:text-white'
+                  : 'bg-slate-800 text-slate-200 border-slate-700 hover:border-indigo-500/50 hover:text-white'
               }`}
             >
               <ShoppingBag
                 className={`h-3.5 w-3.5 ${
-                  isOutOfStock ? 'text-slate-500' : isLight ? 'text-cyan-600' : 'text-cyan-400'
+                  isOutOfStock ? 'text-slate-500' : isLight ? 'text-indigo-600' : 'text-indigo-400'
                 }`}
               />
               <span>{isOutOfStock ? 'Unavailable' : 'Add to Bag'}</span>

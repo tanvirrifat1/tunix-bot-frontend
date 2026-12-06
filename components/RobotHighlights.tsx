@@ -14,64 +14,65 @@ export default function RobotHighlights() {
       {/* Ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-24 -z-10 h-80 w-[70%] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-24 -z-10 h-80 w-[70%] -translate-x-1/2 rounded-full bg-indigo-500/10 blur-3xl"
       />
 
       {/* Header */}
       <div className="mb-12 text-center">
         <span
-          className={`text-[11px] font-bold uppercase tracking-[0.25em] ${
-            isLight ? 'text-cyan-700' : 'text-cyan-400'
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] ring-1 ${
+            isLight ? 'bg-indigo-50 text-indigo-700 ring-indigo-200' : 'bg-indigo-400/10 text-indigo-300 ring-indigo-400/30'
           }`}
         >
+          <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 animate-pulse" />
           Small bot, big personality
         </span>
         <h2
-          className={`mt-3 text-4xl sm:text-5xl font-black tracking-tight lowercase ${
+          className={`mt-4 text-4xl sm:text-5xl font-black tracking-tight lowercase ${
             isLight ? 'text-slate-900' : 'text-white'
           }`}
         >
           what your desk buddy{' '}
-          <span className="bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 bg-clip-text text-transparent animate-gradient-shift">
+          <span className="bg-gradient-to-r from-indigo-400 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent animate-gradient-shift">
             can do
           </span>
         </h2>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-        {HIGHLIGHTS.map((h) => (
-          <article key={h.slug} className="group">
-            {/* Photo card */}
-            <div
-              className={`relative aspect-[4/5] overflow-hidden rounded-3xl ring-1 transition-all duration-500 group-hover:-translate-y-1.5 ${
-                isLight
-                  ? 'bg-slate-100 ring-slate-200 shadow-md group-hover:shadow-2xl group-hover:shadow-cyan-500/20 group-hover:ring-cyan-400/70'
-                  : 'bg-slate-900 ring-slate-800 group-hover:shadow-[0_20px_60px_-15px_rgba(34,211,238,0.35)] group-hover:ring-cyan-400/60'
-              }`}
-            >
-              <PhotoTile images={h.images} title={h.title} />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {HIGHLIGHTS.map((h, i) => (
+          <article
+            key={h.slug}
+            className={`group relative aspect-[4/5] overflow-hidden rounded-[2rem] ring-1 transition-all duration-500 hover:-translate-y-2 ${
+              isLight
+                ? 'bg-slate-100 ring-slate-200 shadow-lg hover:shadow-2xl hover:shadow-indigo-500/25 hover:ring-indigo-400/70'
+                : 'bg-slate-900 ring-white/10 hover:shadow-[0_25px_70px_-15px_rgba(129,140,248,0.45)] hover:ring-indigo-400/60'
+            }`}
+          >
+            <PhotoTile images={h.images} title={h.title} />
 
-              {/* Bottom fade for legibility */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#020617]/80 via-[#020617]/10 to-transparent" />
+            {/* Dark fade so the text always reads */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05040d] via-[#05040d]/30 to-transparent opacity-90 transition-opacity duration-500 group-hover:opacity-100" />
 
-              {/* Mini OLED screen readout */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 transition-transform duration-500 group-hover:scale-110">
+            {/* Top row: index + OLED readout */}
+            <div className="absolute inset-x-4 top-4 flex items-start justify-between">
+              <span className="rounded-full bg-black/40 px-3 py-1 font-mono text-xs font-bold tracking-widest text-white/80 ring-1 ring-white/15 backdrop-blur-md">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <div className="origin-top-right transition-transform duration-500 group-hover:scale-110">
                 <OledScreen kind={h.screen} />
               </div>
             </div>
 
-            {/* Copy */}
-            <h3
-              className={`mt-5 text-2xl sm:text-[1.7rem] font-black tracking-tight lowercase leading-tight transition-colors ${
-                isLight ? 'text-slate-900 group-hover:text-cyan-700' : 'text-white group-hover:text-cyan-400'
-              }`}
-            >
-              {h.title}
-            </h3>
-            <p className={`mt-2 text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-              {h.text}
-            </p>
+            {/* Glass caption */}
+            <div className="absolute inset-x-3 bottom-3 rounded-3xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur-xl transition-all duration-500 group-hover:bg-white/15 group-hover:ring-indigo-300/40">
+              <h3 className="text-2xl font-black lowercase leading-tight tracking-tight text-white">
+                {h.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-200/90">{h.text}</p>
+              <span className="mt-4 block h-0.5 w-10 rounded-full bg-gradient-to-r from-indigo-400 to-violet-500 transition-all duration-500 group-hover:w-24" />
+            </div>
           </article>
         ))}
       </div>

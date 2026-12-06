@@ -56,9 +56,9 @@ function ScreenContent({ kind }: { kind: ScreenKind }) {
 /** Mini glowing OLED readout floated over a photo. */
 export function OledScreen({ kind, large = false }: { kind: ScreenKind; large?: boolean }) {
   return (
-    <div className="rounded-xl bg-[#020617]/90 p-1 ring-1 ring-cyan-400/40 shadow-[0_0_25px_rgba(34,211,238,0.35)] backdrop-blur">
+    <div className="rounded-xl bg-[#05040d]/90 p-1 ring-1 ring-indigo-400/40 shadow-[0_0_25px_rgba(129,140,248,0.35)] backdrop-blur">
       <div
-        className={`rounded-lg bg-black text-center font-mono font-bold text-cyan-300 [text-shadow:0_0_8px_rgba(34,211,238,0.9)] ${
+        className={`rounded-lg bg-black text-center font-mono font-bold text-indigo-300 [text-shadow:0_0_8px_rgba(129,140,248,0.9)] ${
           large ? 'min-w-32 px-5 py-3 text-lg' : 'min-w-24 px-3.5 py-2 text-sm'
         }`}
       >

@@ -6,9 +6,10 @@ import Image from 'next/image';
 import { ArrowRight, Sparkles, Star, Wallet } from 'lucide-react';
 import { useStockModal } from '@/context/StockModalContext';
 import { useGetAllProductsQuery } from '@/redux/api/productApi';
+import { formatPrice } from '@/lib/currency';
 
 const SECTION_CLASS =
-  'relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-br from-[#e6f5f8] via-[#eaf1fb] to-[#dfe8fa] dark:from-[#071a2b] dark:via-[#0b2140] dark:to-[#1b1550] dark:border-y dark:border-white/5 py-16 sm:py-24';
+  'relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-br from-[#eef0fb] via-[#f1effb] to-[#ebe6f8] dark:from-[#0b0a1f] dark:via-[#130f33] dark:to-[#241048] dark:border-y dark:border-white/5 py-16 sm:py-24';
 
 /**
  * Full-width, bold-colour band that spotlights a single robot:
@@ -74,8 +75,8 @@ export default function ProductSpotlight() {
 
   const primaryBtn =
     'group/btn relative inline-flex items-center gap-2 overflow-hidden rounded-full px-7 py-3.5 text-sm font-bold shadow-lg transition-all hover:-translate-y-0.5 ' +
-    'bg-[#020617] text-slate-50 hover:shadow-blue-900/30 ' +
-    'dark:bg-gradient-to-r dark:from-cyan-400 dark:to-blue-500 dark:text-slate-950 dark:shadow-cyan-500/30 dark:hover:shadow-cyan-400/50';
+    'bg-[#05040d] text-slate-50 hover:shadow-violet-900/30 ' +
+    'dark:bg-gradient-to-r dark:from-indigo-400 dark:to-violet-500 dark:text-slate-950 dark:shadow-indigo-500/30 dark:hover:shadow-indigo-400/50';
 
   return (
     <section id="robots" className={SECTION_CLASS}>
@@ -87,15 +88,15 @@ export default function ProductSpotlight() {
       {/* Drifting glow blobs */}
       <div
         aria-hidden="true"
-        className="animate-blob absolute -top-32 -left-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-cyan-300/40 dark:bg-cyan-500/25 blur-3xl"
+        className="animate-blob absolute -top-32 -left-32 -z-10 h-[26rem] w-[26rem] rounded-full bg-indigo-300/40 dark:bg-indigo-500/25 blur-3xl"
       />
       <div
         aria-hidden="true"
-        className="animate-blob absolute -bottom-40 -right-24 -z-10 h-[28rem] w-[28rem] rounded-full bg-violet-300/40 dark:bg-violet-600/30 blur-3xl [animation-delay:-7s]"
+        className="animate-blob absolute -bottom-40 -right-24 -z-10 h-[28rem] w-[28rem] rounded-full bg-fuchsia-300/40 dark:bg-fuchsia-600/30 blur-3xl [animation-delay:-7s]"
       />
       <div
         aria-hidden="true"
-        className="absolute left-1/2 top-1/2 -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-400/20 dark:bg-blue-600/20 blur-3xl"
+        className="absolute left-1/2 top-1/2 -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-400/20 dark:bg-violet-600/20 blur-3xl"
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -103,13 +104,13 @@ export default function ProductSpotlight() {
         <div className="relative">
           <div
             aria-hidden="true"
-            className="animate-pulse-glow absolute -inset-4 rounded-[2.25rem] bg-gradient-to-tr from-cyan-400/40 via-blue-500/30 to-violet-500/40 blur-2xl"
+            className="animate-pulse-glow absolute -inset-4 rounded-[2.25rem] bg-gradient-to-tr from-indigo-400/40 via-violet-500/30 to-fuchsia-500/40 blur-2xl"
           />
           <Link
             href={`/shop/${product._id}`}
-            className="group relative block rounded-[1.9rem] bg-gradient-to-tr from-cyan-400 via-blue-500 to-violet-500 animate-gradient-shift p-[2px] shadow-2xl shadow-blue-900/20 dark:shadow-blue-950/60"
+            className="group relative block rounded-[1.9rem] bg-gradient-to-tr from-indigo-400 via-violet-500 to-fuchsia-500 animate-gradient-shift p-[2px] shadow-2xl shadow-violet-900/20 dark:shadow-violet-950/60"
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.8rem] bg-slate-200 dark:bg-[#020617]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.8rem] bg-slate-200 dark:bg-[#05040d]">
               {coverImage && (
                 <Image
                   src={coverImage}
@@ -126,7 +127,7 @@ export default function ProductSpotlight() {
               />
               {product.badge && (
                 <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-900 shadow backdrop-blur">
-                  <Sparkles className="h-3 w-3 text-cyan-600" />
+                  <Sparkles className="h-3 w-3 text-indigo-600" />
                   {product.badge}
                 </span>
               )}
@@ -140,7 +141,7 @@ export default function ProductSpotlight() {
 
           {/* Floating rating chip */}
           {product.rating != null && (
-            <div className="animate-float absolute -top-5 -left-3 sm:-left-6 flex items-center gap-2 rounded-2xl border border-slate-900/10 dark:border-white/10 bg-[#fbfaf6]/90 dark:bg-[#0b1224]/85 px-3.5 py-2.5 shadow-xl backdrop-blur-md [animation-delay:-2s]">
+            <div className="animate-float absolute -top-5 -left-3 sm:-left-6 flex items-center gap-2 rounded-2xl border border-slate-900/10 dark:border-white/10 bg-[#fcfcfe]/90 dark:bg-[#0f0d24]/85 px-3.5 py-2.5 shadow-xl backdrop-blur-md [animation-delay:-2s]">
               <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
               <span className="text-sm font-black text-slate-900 dark:text-slate-50">{product.rating}</span>
               {product.reviewCount != null && (
@@ -152,15 +153,7 @@ export default function ProductSpotlight() {
 
         {/* Copy */}
         <div className="text-slate-900 dark:text-slate-50">
-          <span className="inline-flex items-center gap-2 rounded-full border border-cyan-600/20 dark:border-cyan-400/30 bg-cyan-500/10 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.25em] text-cyan-700 dark:text-cyan-300">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-500" />
-            </span>
-            Spotlight{product.category ? ` · ${product.category}` : ''}
-          </span>
-
-          <h2 className="mt-5 pb-2 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] lowercase bg-gradient-to-r from-slate-900 via-blue-700 to-violet-700 dark:from-white dark:via-cyan-200 dark:to-violet-300 bg-clip-text text-transparent animate-gradient-shift">
+          <h2 className="pb-2 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[0.95] lowercase bg-gradient-to-r from-slate-900 via-violet-700 to-fuchsia-700 dark:from-white dark:via-indigo-200 dark:to-fuchsia-300 bg-clip-text text-transparent animate-gradient-shift">
             {shortName}
           </h2>
 
@@ -170,12 +163,12 @@ export default function ProductSpotlight() {
 
           {/* Price */}
           <div className="mt-6 flex items-end gap-3">
-            <span className="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-cyan-600 to-blue-700 dark:from-cyan-300 dark:to-blue-400 bg-clip-text text-transparent">
-              ${product.price}
+            <span className="text-4xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-indigo-600 to-violet-700 dark:from-indigo-300 dark:to-violet-400 bg-clip-text text-transparent">
+              {formatPrice(product.price)}
             </span>
             {product.originalPrice && (
               <span className="pb-1.5 text-lg font-semibold line-through text-slate-400 dark:text-slate-500">
-                ${product.originalPrice}
+                {formatPrice(product.originalPrice)}
               </span>
             )}
           </div>
@@ -185,9 +178,9 @@ export default function ProductSpotlight() {
             {perks.map(({ icon: Icon, label }) => (
               <li
                 key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-900/10 dark:border-white/10 bg-[#fbfaf6]/70 dark:bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 backdrop-blur"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-900/10 dark:border-white/10 bg-[#fcfcfe]/70 dark:bg-white/5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 backdrop-blur"
               >
-                <Icon className="h-3.5 w-3.5 text-cyan-600 dark:text-cyan-300" />
+                <Icon className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-300" />
                 {label}
               </li>
             ))}

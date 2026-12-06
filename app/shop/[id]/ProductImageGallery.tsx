@@ -65,7 +65,7 @@ export default function ProductImageGallery({ product }: ProductImageGalleryProp
             : 'bg-slate-900/90 border-slate-800 shadow-2xl'
         }`}
       >
-        <div className="absolute inset-0 bg-radial from-cyan-500/10 via-transparent to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-radial from-indigo-500/10 via-transparent to-transparent pointer-events-none" />
 
         {/* Pre-rendered stacked images with instant smooth opacity transition */}
         <div className="relative w-full h-full">
@@ -107,8 +107,8 @@ export default function ProductImageGallery({ product }: ProductImageGalleryProp
               aria-label="Previous robot image"
               className={`absolute left-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-2xl border backdrop-blur-md transition-all cursor-pointer opacity-80 sm:opacity-0 sm:group-hover:opacity-100 ${
                 isLight
-                  ? 'bg-white/90 border-slate-200 text-slate-800 hover:bg-white hover:text-cyan-600 shadow-md'
-                  : 'bg-slate-950/80 border-slate-700 text-white hover:bg-slate-900 hover:text-cyan-400 shadow-lg'
+                  ? 'bg-white/90 border-slate-200 text-slate-800 hover:bg-white hover:text-indigo-600 shadow-md'
+                  : 'bg-slate-950/80 border-slate-700 text-white hover:bg-slate-900 hover:text-indigo-400 shadow-lg'
               }`}
             >
               <ChevronLeft className="h-5 w-5" />
@@ -120,15 +120,15 @@ export default function ProductImageGallery({ product }: ProductImageGalleryProp
               aria-label="Next robot image"
               className={`absolute right-3 top-1/2 -translate-y-1/2 z-20 p-2 rounded-2xl border backdrop-blur-md transition-all cursor-pointer opacity-80 sm:opacity-0 sm:group-hover:opacity-100 ${
                 isLight
-                  ? 'bg-white/90 border-slate-200 text-slate-800 hover:bg-white hover:text-cyan-600 shadow-md'
-                  : 'bg-slate-950/80 border-slate-700 text-white hover:bg-slate-900 hover:text-cyan-400 shadow-lg'
+                  ? 'bg-white/90 border-slate-200 text-slate-800 hover:bg-white hover:text-indigo-600 shadow-md'
+                  : 'bg-slate-950/80 border-slate-700 text-white hover:bg-slate-900 hover:text-indigo-400 shadow-lg'
               }`}
             >
               <ChevronRight className="h-5 w-5" />
             </button>
 
             {/* Photo Counter Pill */}
-            <div className="absolute bottom-4 right-4 z-20 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider backdrop-blur-md border bg-slate-950/75 border-slate-800 text-cyan-300">
+            <div className="absolute bottom-4 right-4 z-20 px-2.5 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider backdrop-blur-md border bg-slate-950/75 border-slate-800 text-indigo-300">
               {selectedIndex + 1} / {allImages.length}
             </div>
           </>
@@ -148,10 +148,10 @@ export default function ProductImageGallery({ product }: ProductImageGalleryProp
                 aria-label={`Select photo ${idx + 1} of ${product.name}`}
                 className={`relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 transition-all duration-200 cursor-pointer border ${
                   isSelected
-                    ? 'border-cyan-400 ring-2 ring-cyan-400/70 scale-105 shadow-md shadow-cyan-500/30'
+                    ? 'border-indigo-400 ring-2 ring-indigo-400/70 scale-105 shadow-md shadow-indigo-500/30'
                     : isLight
-                    ? 'border-slate-200 bg-white hover:border-cyan-400 opacity-70 hover:opacity-100'
-                    : 'border-slate-800 bg-slate-900 hover:border-cyan-500/60 opacity-60 hover:opacity-100'
+                    ? 'border-slate-200 bg-white hover:border-indigo-400 opacity-70 hover:opacity-100'
+                    : 'border-slate-800 bg-slate-900 hover:border-indigo-500/60 opacity-60 hover:opacity-100'
                 } ${isLight ? 'bg-slate-50' : 'bg-slate-900'}`}
               >
                 <div className="relative w-full h-full pointer-events-none select-none">

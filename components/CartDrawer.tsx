@@ -7,6 +7,7 @@ import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Zap, Bot, PackageX } f
 import { useCart } from '@/context/CartContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useStockModal } from '@/context/StockModalContext';
+import { formatPrice } from '@/lib/currency';
 
 export default function CartDrawer() {
   const { cart, removeFromCart, updateQuantity, isCartOpen, setIsCartOpen, subtotal, totalItems } = useCart();
@@ -53,8 +54,8 @@ export default function CartDrawer() {
               <div
                 className={`h-8 w-8 rounded-lg flex items-center justify-center border ${
                   isLight
-                    ? 'bg-cyan-50 border-cyan-200 text-cyan-600'
-                    : 'bg-cyan-500/20 border-cyan-500/40 text-cyan-400'
+                    ? 'bg-indigo-50 border-indigo-200 text-indigo-600'
+                    : 'bg-indigo-500/20 border-indigo-500/40 text-indigo-400'
                 }`}
               >
                 <Bot className="h-4 w-4" />
@@ -65,8 +66,8 @@ export default function CartDrawer() {
               <span
                 className={`text-xs px-2 py-0.5 rounded-full font-semibold border ${
                   isLight
-                    ? 'bg-slate-100 text-cyan-700 border-slate-200'
-                    : 'bg-slate-800 text-cyan-400 border-slate-700'
+                    ? 'bg-slate-100 text-indigo-700 border-slate-200'
+                    : 'bg-slate-800 text-indigo-400 border-slate-700'
                 }`}
               >
                 {totalItems} {totalItems === 1 ? 'item' : 'items'}
@@ -94,7 +95,7 @@ export default function CartDrawer() {
           >
             {remainingForFree > 0 ? (
               <p className={isLight ? 'text-slate-600' : 'text-slate-300'}>
-                Add <strong className={isLight ? 'text-cyan-700' : 'text-cyan-400'}>${remainingForFree}</strong> more to unlock <strong>Free Shipping!</strong>
+                Add <strong className={isLight ? 'text-indigo-700' : 'text-indigo-400'}>{formatPrice(remainingForFree)}</strong> more to unlock <strong>Free Shipping!</strong>
               </p>
             ) : (
               <p className="text-emerald-500 font-semibold flex items-center gap-1.5">
@@ -107,7 +108,7 @@ export default function CartDrawer() {
               }`}
             >
               <div
-                className="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all duration-300"
+                className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-300"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -134,7 +135,7 @@ export default function CartDrawer() {
                   <Link
                     href="/#robots"
                     onClick={() => setIsCartOpen(false)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-white hover:bg-cyan-600 transition-colors always-white"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-indigo-500 text-white hover:bg-indigo-600 transition-colors always-white"
                   >
                     Explore Robots
                   </Link>
@@ -174,10 +175,10 @@ export default function CartDrawer() {
                     </h4>
                     <p
                       className={`text-xs font-bold mt-0.5 ${
-                        isLight ? 'text-cyan-700' : 'text-cyan-400'
+                        isLight ? 'text-indigo-700' : 'text-indigo-400'
                       }`}
                     >
-                      ${item.product.price}
+                      {formatPrice(item.product.price)}
                     </p>
 
                     {(!item.product.inStock || item.product.stockCount <= 0) && (
@@ -254,13 +255,13 @@ export default function CartDrawer() {
                 <div className="flex justify-between">
                   <span>Subtotal</span>
                   <span className={`font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                    ${subtotal}
+                    {formatPrice(subtotal)}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span>Shipping</span>
                   <span className="text-emerald-500 font-semibold">
-                    {subtotal >= 150 ? 'FREE' : '$15'}
+                    {subtotal >= 150 ? 'FREE' : formatPrice(15)}
                   </span>
                 </div>
                 <div
@@ -271,10 +272,10 @@ export default function CartDrawer() {
                   <span>Estimated Total</span>
                   <span
                     className={`font-extrabold text-base ${
-                      isLight ? 'text-cyan-700' : 'text-cyan-400'
+                      isLight ? 'text-indigo-700' : 'text-indigo-400'
                     }`}
                   >
-                    ${subtotal + (subtotal >= 150 ? 0 : 15)}
+                    {formatPrice(subtotal + (subtotal >= 150 ? 0 : 15))}
                   </span>
                 </div>
               </div>
@@ -293,7 +294,7 @@ export default function CartDrawer() {
                 <Link
                   href="/order"
                   onClick={() => setIsCartOpen(false)}
-                  className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-cyan-500 to-blue-600 text-white flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/25 hover:brightness-110 transition-all always-white"
+                  className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-500 to-violet-600 text-white flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 hover:brightness-110 transition-all always-white"
                 >
                   <Zap className="h-4 w-4 fill-white text-white" />
                   <span>Fast Order (No Login Required)</span>

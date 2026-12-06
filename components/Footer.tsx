@@ -4,17 +4,9 @@ import React from 'react';
 import Link from 'next/link';
 import { Bot, MessageCircle, Mail } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { useGetAllProductsQuery } from '@/redux/api/productApi';
 
-const COLUMNS = [
-  {
-    title: 'Shop',
-    links: [
-      { name: 'Vector X1', href: '/shop/vector-x1-cyber-scout' },
-      { name: 'Eilik', href: '/shop/eilik-emotion-bot' },
-      { name: 'Deskimon Duo', href: '/shop/deskimon-duo-bundle' },
-      { name: 'Order now', href: '/order' },
-    ],
-  },
+const STATIC_COLUMNS = [
   {
     title: 'Explore',
     links: [
@@ -26,8 +18,9 @@ const COLUMNS = [
   {
     title: 'Help',
     links: [
-      { name: 'Shipping & returns', href: '/shipping-return-policy' },
+      { name: 'Return policy', href: '/shipping-return-policy' },
       { name: 'Privacy', href: '/privacy-policy' },
+      { name: 'Terms & conditions', href: '/terms-and-conditions' },
     ],
   },
 ];
@@ -36,22 +29,36 @@ export default function Footer() {
   const { theme, mounted } = useTheme();
   const isLight = mounted && theme === 'light';
 
+  // Shop column lists only products that are currently in stock.
+  const { data } = useGetAllProductsQuery({ page: 1, limit: 100 });
+  const availableProducts = (data?.data ?? []).filter((p) => p.inStock && p.stockCount > 0);
+  const columns = [
+    {
+      title: 'Shop',
+      links: [
+        ...availableProducts.map((p) => ({ name: p.name, href: `/shop/${p._id}` })),
+        { name: 'Order now', href: '/order' },
+      ],
+    },
+    ...STATIC_COLUMNS,
+  ];
+
   return (
     <footer className="relative mt-10 overflow-hidden">
       {/* Gradient hairline */}
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
+      <div className="h-px w-full bg-gradient-to-r from-transparent via-indigo-500/50 to-transparent" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid gap-10 md:grid-cols-5">
           {/* Brand */}
           <div className="md:col-span-2 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+              <div className="h-9 w-9 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
                 <Bot className="h-5 w-5 text-white" />
               </div>
               <span className={`font-extrabold text-lg ${isLight ? 'text-slate-900' : 'text-white'}`}>
                 Zovion
-                <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent"> Tech</span>
+                <span className="bg-gradient-to-r from-indigo-400 to-violet-500 bg-clip-text text-transparent"> Tech</span>
               </span>
             </Link>
             <p className={`text-sm max-w-xs leading-relaxed ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
@@ -76,8 +83,8 @@ export default function Footer() {
                 aria-label="Email"
                 className={`h-10 w-10 flex items-center justify-center rounded-full border transition-colors ${
                   isLight
-                    ? 'border-slate-200 text-slate-600 hover:text-cyan-700 hover:border-cyan-300'
-                    : 'border-white/10 text-slate-300 hover:text-cyan-300 hover:border-cyan-400/50'
+                    ? 'border-slate-200 text-slate-600 hover:text-indigo-700 hover:border-indigo-300'
+                    : 'border-white/10 text-slate-300 hover:text-indigo-300 hover:border-indigo-400/50'
                 }`}
               >
                 <Mail className="h-4 w-4" />
@@ -86,7 +93,7 @@ export default function Footer() {
           </div>
 
           {/* Link columns */}
-          {COLUMNS.map((col) => (
+          {columns.map((col) => (
             <div key={col.title}>
               <h4
                 className={`text-xs font-bold uppercase tracking-[0.2em] mb-4 ${
@@ -101,7 +108,7 @@ export default function Footer() {
                     <Link
                       href={l.href}
                       className={`transition-colors ${
-                        isLight ? 'text-slate-500 hover:text-cyan-700' : 'text-slate-400 hover:text-cyan-300'
+                        isLight ? 'text-slate-500 hover:text-indigo-700' : 'text-slate-400 hover:text-indigo-300'
                       }`}
                     >
                       {l.name}

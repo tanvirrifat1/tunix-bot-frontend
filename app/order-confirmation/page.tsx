@@ -54,9 +54,9 @@ function OrderConfirmationContent() {
         </div>
 
         {/* Unique Order ID Banner */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-cyan-500/40 max-w-md mx-auto space-y-1">
+        <div className="p-4 sm:p-5 rounded-2xl bg-slate-950/90 border border-indigo-500/40 max-w-md mx-auto space-y-1">
           <span className="text-xs text-slate-400 font-medium">Your Unique Order Tracking Number:</span>
-          <p className="text-xl sm:text-2xl font-mono font-black text-cyan-400 tracking-wider">
+          <p className="text-xl sm:text-2xl font-mono font-black text-indigo-400 tracking-wider">
             {orderNumber}
           </p>
           <span className="text-[11px] text-slate-500 block">
@@ -67,7 +67,7 @@ function OrderConfirmationContent() {
         {/* What Happens Next Steps */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-left border-t border-slate-800">
           <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-            <span className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+            <span className="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
               <Package className="h-3.5 w-3.5" /> 1. Quality Check
             </span>
             <p className="text-xs text-slate-400 leading-relaxed">
@@ -76,7 +76,7 @@ function OrderConfirmationContent() {
           </div>
 
           <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-            <span className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+            <span className="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
               <Truck className="h-3.5 w-3.5" /> 2. Express Delivery
             </span>
             <p className="text-xs text-slate-400 leading-relaxed">
@@ -85,7 +85,7 @@ function OrderConfirmationContent() {
           </div>
 
           <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-            <span className="text-xs font-bold text-cyan-400 flex items-center gap-1.5">
+            <span className="text-xs font-bold text-indigo-400 flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5" /> 3. Cash on Delivery
             </span>
             <p className="text-xs text-slate-400 leading-relaxed">
@@ -120,7 +120,7 @@ function OrderConfirmationContent() {
 
           <Link
             href="/#robots"
-            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-cyan-500 hover:bg-cyan-400 text-slate-950 flex items-center justify-center gap-2 transition-colors"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold bg-indigo-500 hover:bg-indigo-400 text-slate-950 flex items-center justify-center gap-2 transition-colors"
           >
             <ShoppingBag className="h-3.5 w-3.5" />
             <span>Browse More Robots</span>
@@ -135,7 +135,7 @@ export default function OrderConfirmationPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[50vh] flex items-center justify-center text-cyan-400">
+        <div className="min-h-[50vh] flex items-center justify-center text-indigo-400">
           Loading confirmation...
         </div>
       }

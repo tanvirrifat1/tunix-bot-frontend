@@ -40,8 +40,8 @@ export default function Navbar() {
 
   const iconBtn = `h-10 w-10 flex items-center justify-center rounded-full transition-all ${
     isLight
-      ? "text-slate-600 hover:text-cyan-700 hover:bg-slate-100"
-      : "text-slate-300 hover:text-cyan-300 hover:bg-white/5"
+      ? "text-slate-600 hover:text-indigo-700 hover:bg-slate-100"
+      : "text-slate-300 hover:text-indigo-300 hover:bg-white/5"
   }`;
 
   return (
@@ -56,14 +56,14 @@ export default function Navbar() {
             scrolled
               ? isLight
                 ? "shadow-lg shadow-slate-900/5"
-                : "shadow-[0_10px_40px_-10px_rgba(34,211,238,0.25)]"
+                : "shadow-[0_10px_40px_-10px_rgba(129,140,248,0.25)]"
               : ""
           }`}
         >
           <div className="flex items-center justify-between h-14 sm:h-16 pl-3 pr-2 sm:pl-4">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="h-9 w-9 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 transition-transform group-hover:rotate-12 group-hover:scale-105">
+              <div className="h-9 w-9 rounded-full bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30 transition-transform group-hover:rotate-12 group-hover:scale-105">
                 <Bot className="h-5 w-5 text-white" />
               </div>
               <span
@@ -72,7 +72,7 @@ export default function Navbar() {
                 }`}
               >
                 Zovion
-                <span className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-indigo-400 to-violet-500 bg-clip-text text-transparent">
                   {" "}Tech
                 </span>
               </span>
@@ -98,7 +98,7 @@ export default function Navbar() {
                   >
                     {link.name}
                     {active && (
-                      <span className="absolute left-1/2 -bottom-0.5 h-1 w-1 -translate-x-1/2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" />
+                      <span className="absolute left-1/2 -bottom-0.5 h-1 w-1 -translate-x-1/2 rounded-full bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.9)]" />
                     )}
                   </Link>
                 );
@@ -131,13 +131,13 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => setIsCartOpen(true)}
-                className="relative flex items-center gap-2 h-10 pl-4 pr-4 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-sm font-bold shadow-lg shadow-cyan-500/25 transition-all hover:shadow-cyan-500/50 hover:-translate-y-px"
+                className="relative flex items-center gap-2 h-10 pl-4 pr-4 rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition-all hover:shadow-indigo-500/50 hover:-translate-y-px"
                 aria-label="Open bag"
               >
                 <ShoppingBag className="h-4 w-4" />
                 <span className="hidden sm:inline">Bag</span>
                 {totalItems > 0 && (
-                  <span className="flex items-center justify-center h-5 min-w-5 px-1 text-[11px] font-black rounded-full bg-white text-blue-700">
+                  <span className="flex items-center justify-center h-5 min-w-5 px-1 text-[11px] font-black rounded-full bg-white text-violet-700">
                     {totalItems}
                   </span>
                 )}
@@ -171,8 +171,8 @@ export default function Navbar() {
                 className={`block px-4 py-3 rounded-2xl text-base font-semibold ${
                   isActive(link.href)
                     ? isLight
-                      ? "text-cyan-700 bg-cyan-50"
-                      : "text-cyan-300 bg-white/5"
+                      ? "text-indigo-700 bg-indigo-50"
+                      : "text-indigo-300 bg-white/5"
                     : isLight
                       ? "text-slate-700"
                       : "text-slate-300"

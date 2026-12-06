@@ -26,13 +26,13 @@ export default function HomePage() {
         <div
           aria-hidden="true"
           className={`animate-blob absolute top-0 left-1/4 h-[420px] w-[420px] rounded-full blur-[120px] pointer-events-none ${
-            isLight ? 'bg-cyan-300/30' : 'bg-cyan-500/20'
+            isLight ? 'bg-indigo-300/30' : 'bg-indigo-500/20'
           }`}
         />
         <div
           aria-hidden="true"
           className={`animate-blob absolute top-24 right-0 h-[360px] w-[360px] rounded-full blur-[120px] pointer-events-none [animation-delay:-6s] ${
-            isLight ? 'bg-blue-300/30' : 'bg-blue-600/20'
+            isLight ? 'bg-violet-300/30' : 'bg-violet-600/20'
           }`}
         />
 
@@ -40,20 +40,6 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-8 items-center">
             {/* Copy */}
             <div className="lg:col-span-7 text-center lg:text-left space-y-7">
-              <p
-                className={`animate-rise-in inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-xs font-semibold ${
-                  isLight
-                    ? 'border-cyan-200 bg-cyan-50 text-cyan-700'
-                    : 'border-cyan-400/20 bg-cyan-400/5 text-cyan-300'
-                }`}
-              >
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-                </span>
-                Now delivering across Bangladesh
-              </p>
-
               <h1
                 className={`animate-rise-in text-6xl sm:text-7xl lg:text-8xl font-black tracking-tight leading-[0.9] ${
                   isLight ? 'text-slate-900' : 'text-white'
@@ -64,9 +50,9 @@ export default function HomePage() {
                 <span className="relative inline-block">
                   <span
                     aria-hidden="true"
-                    className="absolute inset-0 blur-2xl opacity-50 bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600"
+                    className="absolute inset-0 blur-2xl opacity-50 bg-gradient-to-r from-indigo-400 via-violet-500 to-fuchsia-500"
                   />
-                  <span className="relative bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-600 bg-clip-text text-transparent animate-gradient-shift">
+                  <span className="relative bg-gradient-to-r from-indigo-400 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent animate-gradient-shift">
                     1.0
                   </span>
                 </span>
@@ -81,7 +67,7 @@ export default function HomePage() {
                 Your desk&apos;s new{' '}
                 <TypewriterWords
                   words={HERO_WORDS}
-                  className="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent"
+                  className="bg-gradient-to-r from-indigo-400 to-violet-500 bg-clip-text text-transparent"
                 />
               </p>
 
@@ -102,7 +88,7 @@ export default function HomePage() {
               >
                 <Link
                   href={`/order?quickBuy=${featured.id}&qty=1`}
-                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-cyan-500/30 transition-all hover:-translate-y-0.5 hover:shadow-cyan-500/50"
+                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-500 to-violet-600 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 transition-all hover:-translate-y-0.5 hover:shadow-indigo-500/50"
                 >
                   Order now
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -111,8 +97,8 @@ export default function HomePage() {
                   href="/features"
                   className={`inline-flex items-center gap-2 rounded-full border px-7 py-3.5 text-sm font-bold transition-colors ${
                     isLight
-                      ? 'border-slate-300 text-slate-800 hover:border-cyan-500 hover:text-cyan-700'
-                      : 'border-white/15 text-white hover:border-cyan-400 hover:text-cyan-300'
+                      ? 'border-slate-300 text-slate-800 hover:border-indigo-500 hover:text-indigo-700'
+                      : 'border-white/15 text-white hover:border-indigo-400 hover:text-indigo-300'
                   }`}
                 >
                   See what it can do
@@ -141,10 +127,10 @@ export default function HomePage() {
       {/* CLOSING CTA */}
       <Reveal>
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-[#fbfaf6] to-[#eef2f8] dark:from-[#060a14] dark:to-[#060a14] px-6 py-16 sm:px-16 sm:py-20 text-center ring-1 ring-slate-900/10 dark:ring-white/10 shadow-xl shadow-slate-900/5 dark:shadow-none">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-b from-[#fcfcfe] to-[#efeef8] dark:from-[#08070f] dark:to-[#08070f] px-6 py-16 sm:px-16 sm:py-20 text-center ring-1 ring-slate-900/10 dark:ring-white/10 shadow-xl shadow-slate-900/5 dark:shadow-none">
             <div
               aria-hidden="true"
-              className="animate-blob absolute -top-24 left-1/2 h-72 w-[80%] -translate-x-1/2 rounded-full bg-gradient-to-r from-cyan-400/25 via-sky-400/20 to-blue-500/25 dark:from-cyan-500/40 dark:via-sky-500/30 dark:to-blue-600/40 blur-3xl"
+              className="animate-blob absolute -top-24 left-1/2 h-72 w-[80%] -translate-x-1/2 rounded-full bg-gradient-to-r from-indigo-400/25 via-violet-400/20 to-violet-500/25 dark:from-indigo-500/40 dark:via-violet-500/30 dark:to-violet-600/40 blur-3xl"
             />
             <div
               aria-hidden="true"
@@ -153,7 +139,7 @@ export default function HomePage() {
             <div className="relative">
               <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-slate-900 dark:text-slate-50">
                 Ready to meet{' '}
-                <span className="bg-gradient-to-r from-cyan-500 to-blue-600 dark:from-cyan-300 dark:to-blue-400 bg-clip-text text-transparent">Zumi</span>?
+                <span className="bg-gradient-to-r from-indigo-500 to-violet-600 dark:from-indigo-300 dark:to-violet-400 bg-clip-text text-transparent">Zumi</span>?
               </h2>
               <p className="mx-auto mt-5 max-w-md text-base sm:text-lg text-slate-600 dark:text-slate-300/90">
                 Order today, pay when it arrives. Questions? We reply fast on WhatsApp.
@@ -161,7 +147,7 @@ export default function HomePage() {
               <div className="mt-9 flex flex-wrap justify-center gap-3">
                 <Link
                   href={`/order?quickBuy=${featured.id}&qty=1`}
-                  className="group inline-flex items-center gap-2 rounded-full bg-[#0b1224] text-slate-50 dark:bg-white dark:text-slate-900 px-8 py-4 text-sm font-bold shadow-xl transition-all hover:-translate-y-0.5 hover:shadow-cyan-400/40"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#0f0d24] text-slate-50 dark:bg-white dark:text-slate-900 px-8 py-4 text-sm font-bold shadow-xl transition-all hover:-translate-y-0.5 hover:shadow-indigo-400/40"
                 >
                   Order now
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

@@ -40,7 +40,7 @@ export default function TypewriterWords({ words, className = '' }: Props) {
       <span className={className}>{text}</span>
       <span
         aria-hidden="true"
-        className="inline-block w-[3px] h-[0.9em] -mb-[0.1em] ml-1 rounded-full bg-cyan-400 animate-caret"
+        className="inline-block w-[3px] h-[0.9em] -mb-[0.1em] ml-1 rounded-full bg-indigo-400 animate-caret"
       />
     </span>
   );
