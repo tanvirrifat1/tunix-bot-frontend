@@ -16,6 +16,7 @@ export function toRobotProduct(p: ApiProduct): RobotProduct {
     originalPrice: p.originalPrice,
     inStock: p.inStock,
     stockCount: p.stockCount,
+    isPreOrder: p.isPreOrder,
     badge: p.badge,
     image: p.image?.[0] ?? '',
     additionalImages: p.image?.slice(1),

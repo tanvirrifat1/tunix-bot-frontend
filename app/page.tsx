@@ -9,6 +9,7 @@ import ProductSpotlight from '@/components/ProductSpotlight';
 import RobotHighlights from '@/components/RobotHighlights';
 import TypewriterWords from '@/components/TypewriterWords';
 import Reveal from '@/components/Reveal';
+import FaqSection from '@/components/FaqSection';
 import { useTheme } from '@/context/ThemeContext';
 
 const HERO_WORDS = ['companion', 'gaming buddy', 'tiny pet', 'focus coach'];
@@ -122,6 +123,11 @@ export default function HomePage() {
       {/* FEATURE HIGHLIGHTS */}
       <Reveal>
         <RobotHighlights />
+      </Reveal>
+
+      {/* FAQ */}
+      <Reveal>
+        <FaqSection />
       </Reveal>
 
       {/* CLOSING CTA */}

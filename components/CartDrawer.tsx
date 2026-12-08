@@ -6,19 +6,13 @@ import Link from 'next/link';
 import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Zap, Bot, PackageX } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useStockModal } from '@/context/StockModalContext';
 import { formatPrice } from '@/lib/currency';
+import { isPreOrderProduct, PRE_ORDER_DELIVERY } from '@/lib/stock';
 
 export default function CartDrawer() {
   const { cart, removeFromCart, updateQuantity, isCartOpen, setIsCartOpen, subtotal, totalItems } = useCart();
-  const { openStockModal } = useStockModal();
   const { theme, mounted } = useTheme();
   const isLight = mounted && theme === 'light';
-
-  const outOfStockItem = cart.find(
-    (item) => !item.product.inStock || item.product.stockCount <= 0
-  );
-  const hasOutOfStock = !!outOfStockItem;
 
   if (!isCartOpen) return null;
 
@@ -181,9 +175,9 @@ export default function CartDrawer() {
                       {formatPrice(item.product.price)}
                     </p>
 
-                    {(!item.product.inStock || item.product.stockCount <= 0) && (
-                      <span className="text-[10px] font-bold text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20 inline-flex items-center gap-1 mt-1">
-                        <PackageX className="h-3 w-3" /> Stock Out
+                    {isPreOrderProduct(item.product) && (
+                      <span className="text-[10px] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30 inline-flex items-center gap-1 mt-1">
+                        <PackageX className="h-3 w-3" /> Pre-order · {PRE_ORDER_DELIVERY}
                       </span>
                     )}
 
@@ -214,7 +208,8 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                          className={`p-1 transition-colors cursor-pointer ${
+                          disabled={!isPreOrderProduct(item.product) && item.quantity >= item.product.stockCount}
+                          className={`p-1 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                             isLight
                               ? 'text-slate-500 hover:text-slate-900'
                               : 'text-slate-400 hover:text-white'
@@ -280,27 +275,16 @@ export default function CartDrawer() {
                 </div>
               </div>
 
-              {/* Instant No-Auth Checkout Button / Stock Out prevention */}
-              {hasOutOfStock ? (
-                <button
-                  type="button"
-                  onClick={() => openStockModal(outOfStockItem?.product)}
-                  className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-rose-500/15 border border-rose-500/50 text-rose-400 flex items-center justify-center gap-2 hover:bg-rose-500/25 transition-all cursor-pointer shadow-md shadow-rose-500/10"
-                >
-                  <PackageX className="h-4 w-4" />
-                  <span>অর্ডার অসম্ভব (স্টক শেষ হয়েছে)</span>
-                </button>
-              ) : (
-                <Link
-                  href="/order"
-                  onClick={() => setIsCartOpen(false)}
-                  className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-500 to-violet-600 text-white flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 hover:brightness-110 transition-all always-white"
-                >
-                  <Zap className="h-4 w-4 fill-white text-white" />
-                  <span>Fast Order (No Login Required)</span>
-                  <ArrowRight className="h-4 w-4 text-white" />
-                </Link>
-              )}
+              {/* Instant No-Auth Checkout Button (pre-order items are orderable too) */}
+              <Link
+                href="/order"
+                onClick={() => setIsCartOpen(false)}
+                className="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-500 to-violet-600 text-white flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/25 hover:brightness-110 transition-all always-white"
+              >
+                <Zap className="h-4 w-4 fill-white text-white" />
+                <span>Fast Order (No Login Required)</span>
+                <ArrowRight className="h-4 w-4 text-white" />
+              </Link>
 
               <div
                 className={`flex items-center justify-center gap-1.5 text-[11px] ${

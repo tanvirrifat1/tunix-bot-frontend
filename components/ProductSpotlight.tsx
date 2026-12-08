@@ -3,10 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowRight, Sparkles, Star, Wallet } from 'lucide-react';
-import { useStockModal } from '@/context/StockModalContext';
+import { ArrowRight, Star, Wallet } from 'lucide-react';
 import { useGetAllProductsQuery } from '@/redux/api/productApi';
 import { formatPrice } from '@/lib/currency';
+import { isPreOrderProduct, PRE_ORDER_DELIVERY, IN_STOCK_DELIVERY } from '@/lib/stock';
 
 const SECTION_CLASS =
   'relative isolate scroll-mt-24 overflow-hidden bg-gradient-to-br from-[#eef0fb] via-[#f1effb] to-[#ebe6f8] dark:from-[#0b0a1f] dark:via-[#130f33] dark:to-[#241048] dark:border-y dark:border-white/5 py-16 sm:py-24';
@@ -17,7 +17,6 @@ const SECTION_CLASS =
  * Shows the first product from GET /product/get-all.
  */
 export default function ProductSpotlight() {
-  const { openStockModal } = useStockModal();
   const { data, isLoading, isError, refetch } = useGetAllProductsQuery({ page: 1, limit: 1 });
   const product = data?.data?.[0];
 
@@ -60,7 +59,7 @@ export default function ProductSpotlight() {
     );
   }
 
-  const isOutOfStock = !product.inStock || product.stockCount <= 0;
+  const isPreOrder = isPreOrderProduct(product);
   const coverImage = product.image?.[0];
   const shortName = product.name.split(' ').slice(0, 2).join(' ');
 
@@ -127,7 +126,6 @@ export default function ProductSpotlight() {
               />
               {product.badge && (
                 <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-900 shadow backdrop-blur">
-                  <Sparkles className="h-3 w-3 text-indigo-600" />
                   {product.badge}
                 </span>
               )}
@@ -187,19 +185,11 @@ export default function ProductSpotlight() {
           </ul>
 
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            {isOutOfStock ? (
-              <button type="button" onClick={() => openStockModal()} className={primaryBtn}>
-                <span className="relative z-10">Pre-order</span>
-                <ArrowRight className="relative z-10 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
-                <span aria-hidden="true" className="spotlight-shine" />
-              </button>
-            ) : (
-              <Link href={`/order?quickBuy=${product._id}&qty=1`} className={primaryBtn}>
-                <span className="relative z-10">Order now</span>
-                <ArrowRight className="relative z-10 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
-                <span aria-hidden="true" className="spotlight-shine" />
-              </Link>
-            )}
+            <Link href={`/order?quickBuy=${product._id}&qty=1`} className={primaryBtn}>
+              <span className="relative z-10">{isPreOrder ? 'Pre-order' : 'Order now'}</span>
+              <ArrowRight className="relative z-10 h-4 w-4 transition-transform group-hover/btn:translate-x-1" />
+              <span aria-hidden="true" className="spotlight-shine" />
+            </Link>
 
             <Link
               href={`/shop/${product._id}`}
@@ -212,10 +202,12 @@ export default function ProductSpotlight() {
           <p className="mt-5 flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
             <span
               className={`h-2 w-2 rounded-full ${
-                isOutOfStock ? 'bg-rose-400' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]'
+                isPreOrder ? 'bg-amber-400' : 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]'
               }`}
             />
-            {isOutOfStock ? 'Out of stock, pre-order open' : 'In stock, ready to ship'}
+            {isPreOrder ? 'Pre-order' : 'In stock, ready to ship'}
+            <span className="text-slate-400 dark:text-slate-500">·</span>
+            <span>{isPreOrder ? PRE_ORDER_DELIVERY : IN_STOCK_DELIVERY}</span>
           </p>
         </div>
       </div>

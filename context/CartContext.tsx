@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { CartItem, RobotProduct } from '@/lib/types';
+import { maxOrderQty } from '@/lib/stock';
 
 interface CartContextType {
   cart: CartItem[];
@@ -47,17 +48,23 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [cart, isLoaded]);
 
+  // Never let the cart hold more units than are in stock; pre-orders have no limit
+  const capToStock = (product: RobotProduct, quantity: number) => {
+    const max = maxOrderQty(product);
+    return max === null ? quantity : Math.min(quantity, max);
+  };
+
   const addToCart = (product: RobotProduct, quantity = 1) => {
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: capToStock(product, item.quantity + quantity) }
             : item
         );
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, quantity: capToStock(product, quantity) }];
     });
     setIsCartOpen(true);
   };
@@ -73,7 +80,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
     setCart((prev) =>
       prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
+        item.product.id === productId ? { ...item, quantity: capToStock(item.product, quantity) } : item
       )
     );
   };

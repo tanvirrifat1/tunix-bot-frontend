@@ -7,6 +7,7 @@ export interface RobotProduct {
   originalPrice?: number;
   inStock: boolean;
   stockCount: number;
+  isPreOrder?: boolean;
   badge?: string;
   rating: number;
   reviewCount: number;
@@ -101,6 +102,7 @@ export interface ApiProduct {
   originalPrice?: number;
   inStock: boolean;
   stockCount: number;
+  isPreOrder?: boolean;
   badge?: string;
   image: string[];
   category?: string;

@@ -2,76 +2,47 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Zap, Plus, Minus, PackageX, MessageCircle } from 'lucide-react';
+import { ShoppingBag, Zap, Plus, Minus, PackageX } from 'lucide-react';
 import { RobotProduct } from '@/lib/types';
 import { useCart } from '@/context/CartContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useStockModal } from '@/context/StockModalContext';
 import { formatPrice } from '@/lib/currency';
+import { isPreOrderProduct, maxOrderQty, PRE_ORDER_DELIVERY } from '@/lib/stock';
 
 export default function ProductDetailActions({ product }: { product: RobotProduct }) {
   const [quantity, setQuantity] = useState(1);
   const { addToCart } = useCart();
-  const { openStockModal } = useStockModal();
   const { theme, mounted } = useTheme();
   const isLight = mounted && theme === 'light';
 
-  const isOutOfStock = !product.inStock || product.stockCount <= 0;
+  const isPreOrder = isPreOrderProduct(product);
+  const maxQty = maxOrderQty(product); // null = no limit (pre-order)
+  const atMax = maxQty !== null && quantity >= maxQty;
 
-  const handleIncrement = () => setQuantity((q) => Math.min(product.stockCount || 10, q + 1));
+  const handleIncrement = () => setQuantity((q) => (maxQty === null ? q + 1 : Math.min(maxQty, q + 1)));
   const handleDecrement = () => setQuantity((q) => Math.max(1, q - 1));
-
-  if (isOutOfStock) {
-    return (
-      <div className="space-y-4 pt-2">
-        {/* Out of Stock Notice */}
-        <div
-          className={`p-4 rounded-2xl border flex items-start gap-3 ${
-            isLight
-              ? 'bg-rose-50 border-rose-200 text-rose-900'
-              : 'bg-rose-950/40 border-rose-800/60 text-rose-200'
-          }`}
-        >
-          <PackageX className="h-5 w-5 text-rose-500 shrink-0 mt-0.5" />
-          <div className="text-xs space-y-1">
-            <span className="font-bold text-rose-500 block text-sm">
-              বর্তমানে স্টক আউট (Out of Stock)
-            </span>
-            <p className={isLight ? 'text-slate-700' : 'text-slate-300'}>
-              দুঃখিত! এই রোবটটির সমস্ত ইউনিট বিক্রি হয়ে গেছে। স্টক শেষ থাকায় এটি অর্ডার করা সম্ভব নয়।
-            </p>
-          </div>
-        </div>
-
-        {/* Buttons when out of stock */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <button
-            type="button"
-            onClick={() => openStockModal(product)}
-            className="py-3 px-5 rounded-xl font-bold text-sm bg-rose-500/15 border border-rose-500/50 text-rose-500 hover:bg-rose-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-rose-500/10"
-          >
-            <PackageX className="h-4 w-4 text-rose-500" />
-            <span>অর্ডার বন্ধ (Stock Out)</span>
-          </button>
-
-          <a
-            href={`https://wa.me/8801904482088?text=${encodeURIComponent(
-              `Hi Zovion Tech! I want to pre-order ${product.name} because it's currently out of stock.`
-            )}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="py-3 px-5 rounded-xl font-semibold text-sm bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-600/30 flex items-center justify-center gap-2 transition-all cursor-pointer"
-          >
-            <MessageCircle className="h-4 w-4 text-emerald-400" />
-            <span>Pre-order on WhatsApp</span>
-          </a>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-4 pt-2">
+      {/* Pre-order notice */}
+      {isPreOrder && (
+        <div
+          className={`p-4 rounded-2xl border flex items-start gap-3 ${
+            isLight
+              ? 'bg-amber-50 border-amber-200 text-amber-900'
+              : 'bg-amber-950/40 border-amber-800/60 text-amber-200'
+          }`}
+        >
+          <PackageX className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+          <div className="text-xs space-y-1">
+            <span className="font-bold text-amber-600 block text-sm">Pre-order</span>
+            <p className={isLight ? 'text-slate-700' : 'text-slate-300'}>
+              এই রোবটটি প্রি-অর্ডারে পাওয়া যাচ্ছে। {PRE_ORDER_DELIVERY}।
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Quantity Selector */}
       <div className="flex items-center gap-4">
         <span className={`text-xs font-semibold ${isLight ? 'text-slate-700' : 'text-slate-300'}`}>
@@ -102,7 +73,9 @@ export default function ProductDetailActions({ product }: { product: RobotProduc
           <button
             type="button"
             onClick={handleIncrement}
-            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors cursor-pointer ${
+            disabled={atMax}
+            title={atMax ? `স্টকে মাত্র ${maxQty}টি আছে` : undefined}
+            className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               isLight
                 ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-200'
                 : 'text-slate-400 hover:text-white hover:bg-slate-800'
@@ -125,7 +98,7 @@ export default function ProductDetailActions({ product }: { product: RobotProduc
           className="py-3 px-5 rounded-xl font-bold text-sm bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white hover:brightness-110 shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 always-white"
         >
           <Zap className="h-4 w-4 fill-white text-white" />
-          <span>Fast Order (No Login)</span>
+          <span>{isPreOrder ? 'Pre-order Now' : 'Fast Order (No Login)'}</span>
         </Link>
 
         {/* Add to Bag */}

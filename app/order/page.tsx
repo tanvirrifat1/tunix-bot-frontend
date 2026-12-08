@@ -21,11 +21,11 @@ import { useCart } from '@/context/CartContext';
 import { getProductById } from '@/data/products';
 import type { CreateOrderRequest, RobotProduct } from '@/lib/types';
 import { useTheme } from '@/context/ThemeContext';
-import { useStockModal } from '@/context/StockModalContext';
 import { useGetProductDetailsQuery } from '@/redux/api/productApi';
 import { useCreateOrderMutation } from '@/redux/api/orderApi';
 import { toRobotProduct } from '@/lib/productMapper';
 import { formatPrice } from '@/lib/currency';
+import { isPreOrderProduct, maxOrderQty, PRE_ORDER_DELIVERY } from '@/lib/stock';
 
 const DELIVERY_AREAS = [
   { id: 'inside-dhaka', label: 'Inside Dhaka', labelBn: 'ঢাকার ভিতরে', fee: 60 },
@@ -38,7 +38,6 @@ function OrderFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { cart, clearCart } = useCart();
-  const { openStockModal } = useStockModal();
   const { theme, mounted } = useTheme();
   const isLight = mounted && theme === 'light';
 
@@ -90,6 +89,16 @@ function OrderFormContent() {
 
   // Adjust item quantity
   const handleUpdateQuantity = (productId: string, delta: number) => {
+    const target = orderItems.find((item) => item.product.id === productId);
+    const max = target ? maxOrderQty(target.product) : null;
+    if (target && delta > 0 && max !== null && target.quantity + delta > max) {
+      setErrorMessage(
+        `দুঃখিত! "${target.product.name}" এর স্টকে মাত্র ${max}টি আছে। এর বেশি অর্ডার করা যাবে না।`
+      );
+      return;
+    }
+    setErrorMessage(null);
+
     setOrderItems((prev) =>
       prev
         .map((item) => {
@@ -113,21 +122,23 @@ function OrderFormContent() {
   const shippingFee = selectedArea && subtotal > 0 ? selectedArea.fee : 0;
   const totalAmount = subtotal + shippingFee;
 
-  const outOfStockItems = orderItems.filter(
-    (item) => !item.product.inStock || item.product.stockCount <= 0
-  );
-  const hasOutOfStock = outOfStockItems.length > 0;
+  // In stock, but the ordered quantity is more than what's available (pre-orders have no limit)
+  const overStockItems = orderItems.filter((item) => {
+    const max = maxOrderQty(item.product);
+    return max !== null && item.quantity > max;
+  });
+  const hasOverStock = overStockItems.length > 0;
+  const overStockMessage = hasOverStock
+    ? `দুঃখিত! "${overStockItems[0].product.name}" এর স্টকে মাত্র ${overStockItems[0].product.stockCount}টি আছে, কিন্তু আপনি ${overStockItems[0].quantity}টি অর্ডার করছেন। পরিমাণ কমিয়ে ${overStockItems[0].product.stockCount}টি বা তার কম করুন।`
+    : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
 
-    // Prevent ordering out of stock items
-    if (hasOutOfStock) {
-      setErrorMessage(
-        `দুঃখিত! "${outOfStockItems[0].product.name}" বর্তমানে স্টক আউট (Out of Stock)। স্টক আউট থাকা অবস্থায় অর্ডার গ্রহণ করা সম্ভব নয়।`
-      );
-      openStockModal(outOfStockItems[0].product);
+    // Prevent ordering more than the available stock
+    if (hasOverStock) {
+      setErrorMessage(overStockMessage);
       return;
     }
 
@@ -512,25 +523,11 @@ function OrderFormContent() {
               </div>
             )}
 
-            {/* Out of Stock Warning Banner */}
-            {hasOutOfStock && (
-              <div className="p-4 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-500 flex items-start gap-3">
-                <PackageX className="h-5 w-5 shrink-0 mt-0.5" />
-                <div className="text-xs space-y-1">
-                  <span className="font-bold block text-sm">
-                    অর্ডারে স্টক আউট পণ্য রয়েছে
-                  </span>
-                  <p className={isLight ? 'text-slate-700' : 'text-slate-300'}>
-                    &quot;{outOfStockItems[0].product.name}&quot; এর বর্তমান স্টক শেষ হয়ে গেছে। স্টক আউট পণ্যটি সরানো ছাড়া অর্ডার কনফার্ম করা যাবে না।
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => openStockModal(outOfStockItems[0].product)}
-                    className="font-bold underline text-rose-500 hover:text-rose-400 mt-1 inline-block cursor-pointer"
-                  >
-                    স্টক আউট নোটিশ বিস্তারিত দেখুন →
-                  </button>
-                </div>
+            {/* Quantity exceeds stock warning */}
+            {hasOverStock && errorMessage !== overStockMessage && (
+              <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500" />
+                <span>{overStockMessage}</span>
               </div>
             )}
 
@@ -538,26 +535,11 @@ function OrderFormContent() {
             <div className="pt-2">
               <button
                 type="submit"
-                disabled={loading || orderItems.length === 0 || hasOutOfStock}
-                onClick={(e) => {
-                  if (hasOutOfStock) {
-                    e.preventDefault();
-                    openStockModal(outOfStockItems[0].product);
-                  }
-                }}
-                className={`w-full py-4 px-6 rounded-2xl font-black text-base flex items-center justify-center gap-2 transition-all cursor-pointer ${
-                  hasOutOfStock
-                    ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40 hover:bg-rose-500/30'
-                    : 'bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white hover:brightness-110 shadow-xl shadow-indigo-500/30 always-white disabled:opacity-50'
-                }`}
+                disabled={loading || orderItems.length === 0 || hasOverStock}
+                className="w-full py-4 px-6 rounded-2xl font-black text-base flex items-center justify-center gap-2 transition-all cursor-pointer bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 text-white hover:brightness-110 shadow-xl shadow-indigo-500/30 always-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <span>Saving Order Securely...</span>
-                ) : hasOutOfStock ? (
-                  <>
-                    <PackageX className="h-5 w-5 text-rose-400" />
-                    <span>অর্ডার বন্ধ (পণ্য স্টক আউট)</span>
-                  </>
                 ) : (
                   <>
                     <Zap className="h-5 w-5 fill-white text-white" />
@@ -652,9 +634,15 @@ function OrderFormContent() {
                         {formatPrice(item.product.price)} each
                       </p>
 
-                      {(!item.product.inStock || item.product.stockCount <= 0) && (
+                      {isPreOrderProduct(item.product) && (
+                        <span className="text-[10px] font-bold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30 inline-flex items-center gap-1 mt-1">
+                          <PackageX className="h-3 w-3" /> Pre-order · {PRE_ORDER_DELIVERY}
+                        </span>
+                      )}
+
+                      {!isPreOrderProduct(item.product) && item.quantity > item.product.stockCount && (
                         <span className="text-[10px] font-bold text-rose-500 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20 inline-flex items-center gap-1 mt-1">
-                          <PackageX className="h-3 w-3" /> Stock Out
+                          <AlertCircle className="h-3 w-3" /> স্টকে মাত্র {item.product.stockCount}টি আছে
                         </span>
                       )}
 
@@ -681,7 +669,13 @@ function OrderFormContent() {
                           <button
                             type="button"
                             onClick={() => handleUpdateQuantity(item.product.id, 1)}
-                            className={`px-1.5 py-0.5 text-xs transition-colors cursor-pointer ${
+                            disabled={!isPreOrderProduct(item.product) && item.quantity >= item.product.stockCount}
+                            title={
+                              !isPreOrderProduct(item.product) && item.quantity >= item.product.stockCount
+                                ? `স্টকে মাত্র ${item.product.stockCount}টি আছে`
+                                : undefined
+                            }
+                            className={`px-1.5 py-0.5 text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                               isLight ? 'text-slate-500 hover:text-slate-900' : 'text-slate-400 hover:text-white'
                             }`}
                           >
